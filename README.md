@@ -25,7 +25,9 @@ Other targets: `test`, `vet`, `fmt`, `bench`, `clean`.
 | Command | Description | Code |
 |---------|-------------|------|
 | `handler-one gitlane [options] [path]` | Terminal Git client. | `apps/gitlane/` |
+| `handler-one postcli [flags]` | Terminal API client. | `apps/postcli/` |
+| `handler-one postcli config <command>` | postcli settings. | `apps/postcli/` |
 
-The documents in `apps/gitlane/` come from the standalone project. Their build commands and paths are not updated.
+The documents in `apps/gitlane/` and `apps/postcli/` come from the standalone projects. Their build commands and paths are not updated.
 
-To set the version that `gitlane --version` prints, use `make build VERSION=v1.2.3`.
+To set the version that `gitlane --version` and `postcli --version` print, use `make build VERSION=v1.2.3`.

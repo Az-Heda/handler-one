@@ -6,7 +6,7 @@ endif
 
 # Optional: make build VERSION=v1.2.3
 VERSION ?=
-LDFLAGS := $(if $(VERSION),-X handler-one/apps/gitlane.version=$(VERSION))
+LDFLAGS := $(if $(VERSION),-X handler-one/apps/gitlane.version=$(VERSION) -X handler-one/apps/postcli.version=$(VERSION))
 
 .PHONY: all build vet fmt test check bench clean
 

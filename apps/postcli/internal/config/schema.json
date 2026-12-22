@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "postcli configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "profile": { "type": "string", "default": "", "description": "Name of the active profile. A profile is a set of settings in the profiles section." },
+    "workspace": { "type": "string", "default": "", "description": "Folder with the collections. Empty means the workspace folder next to the user config file." },
+    "ui": { "$ref": "#/definitions/ui" },
+    "keys": { "$ref": "#/definitions/keys" },
+    "request": { "$ref": "#/definitions/request" },
+    "network": { "$ref": "#/definitions/network" },
+    "editor": { "$ref": "#/definitions/editor" },
+    "response": { "$ref": "#/definitions/response" },
+    "history": { "$ref": "#/definitions/history" },
+    "mouse": { "$ref": "#/definitions/mouse" },
+    "profiles": {
+      "type": "object",
+      "default": {},
+      "description": "Named sets of settings. Each profile has the same sections as this file, without profiles.",
+      "additionalProperties": { "$ref": "#/definitions/profile" }
+    }
+  },
+  "definitions": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ui": { "$ref": "#/definitions/ui" },
+        "keys": { "$ref": "#/definitions/keys" },
+        "request": { "$ref": "#/definitions/request" },
+        "network": { "$ref": "#/definitions/network" },
+        "editor": { "$ref": "#/definitions/editor" },
+        "response": { "$ref": "#/definitions/response" },
+        "history": { "$ref": "#/definitions/history" },
+        "mouse": { "$ref": "#/definitions/mouse" }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "theme": { "type": "string", "default": "dark", "description": "Theme name. Built-in: dark, light, high-contrast, solarized, dracula, nord, tokyo-night. A file named <theme>.yaml in the theme folder has priority." },
+        "theme_dir": { "type": "string", "default": "", "description": "Folder with user themes. Empty means the themes folder next to the user config file." },
+        "color_profile": { "type": "string", "enum": ["auto", "truecolor", "256", "16", "ascii"], "default": "auto", "description": "Number of colors. auto detects the terminal." },
+        "mouse": { "type": "boolean", "default": true, "description": "Enable the mouse." },
+        "keymap": { "type": "string", "enum": ["default", "vim", "emacs"], "default": "default", "description": "Key preset. The keys section changes single actions on top of the preset." },
+        "layout": { "type": "string", "enum": ["horizontal", "vertical"], "default": "horizontal", "description": "horizontal: the request pane is above the response pane. vertical: the panes are side by side." },
+        "sidebar": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "visible": { "type": "boolean", "default": true, "description": "Show the sidebar." },
+            "width": { "type": "integer", "minimum": 14, "maximum": 120, "default": 30, "description": "Width of the sidebar in columns." },
+            "position": { "type": "string", "enum": ["left", "right"], "default": "left", "description": "Side of the sidebar." }
+          }
+        },
+        "show_response": { "type": "boolean", "default": true, "description": "Show the response pane." },
+        "show_status_bar": { "type": "boolean", "default": true, "description": "Show the status bar." },
+        "show_help_bar": { "type": "boolean", "default": true, "description": "Show the help bar." },
+        "zen": { "type": "boolean", "default": false, "description": "Zen mode: hide the sidebar, the status bar and the help bar." },
+        "request_share": { "type": "number", "minimum": 0.2, "maximum": 0.8, "default": 0.45, "description": "Share of the main area used by the request pane." },
+        "resize_step": { "type": "integer", "minimum": 1, "maximum": 20, "default": 2, "description": "Columns or rows for each press of a resize key." },
+        "message_seconds": { "type": "integer", "minimum": 1, "maximum": 60, "default": 4, "description": "Seconds that a message stays in the status bar." },
+        "watch_interval_ms": { "type": "integer", "minimum": 200, "maximum": 60000, "default": 1500, "description": "Milliseconds between two checks for changed files (collections and configuration)." }
+      }
+    },
+    "keys": {
+      "type": "object",
+      "default": {},
+      "description": "Key bindings. The name is an action. The value is a list of keys. A key can have a scope (sidebar:n) or several keys for a chord (ctrl+x ctrl+s).",
+      "additionalProperties": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeout": { "type": "string", "default": "30s", "pattern": "^[0-9]+(\\.[0-9]+)?(ms|s|m|h)$", "description": "Default timeout, for example 10s or 2m." },
+        "follow_redirects": { "type": "boolean", "default": true, "description": "Follow redirects." },
+        "max_redirects": { "type": "integer", "minimum": 0, "maximum": 100, "default": 10, "description": "Maximum number of redirects." },
+        "verify_tls": { "type": "boolean", "default": true, "description": "Verify TLS certificates." },
+        "user_agent": { "type": "string", "default": "postcli", "description": "Value of the User-Agent header." },
+        "headers": {
+          "type": "object",
+          "default": {},
+          "description": "Headers sent with each request. A header of the request has priority.",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "proxy": { "type": "string", "default": "", "description": "Proxy URL (http://, https:// or socks5://). Empty uses the proxy variables of the environment." },
+        "no_proxy": { "type": "array", "items": { "type": "string" }, "default": ["localhost", "127.0.0.1"], "description": "Hosts without proxy: a name, .suffix, a CIDR range or *." },
+        "client_cert": { "type": "string", "default": "", "description": "PEM file of the client certificate." },
+        "client_key": { "type": "string", "default": "", "description": "PEM file of the client key." },
+        "ca_file": { "type": "string", "default": "", "description": "PEM file with extra root certificates." },
+        "http_version": { "type": "string", "enum": ["auto", "1.1", "2"], "default": "auto", "description": "HTTP version." }
+      }
+    },
+    "editor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tab_width": { "type": "integer", "minimum": 1, "maximum": 16, "default": 4, "description": "Spaces inserted by the insert_tab action and for each tab of pasted text." },
+        "line_numbers": { "type": "boolean", "default": false, "description": "Show line numbers in the body editor." },
+        "word_wrap": { "type": "boolean", "default": false, "description": "Wrap long lines in the body editor." },
+        "external": { "type": "string", "default": "", "description": "Command of the external editor. Empty uses $VISUAL or $EDITOR." }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_body_mb": { "type": "integer", "minimum": 1, "maximum": 4096, "default": 50, "description": "Maximum size of a response body in MB. The app keeps the first part of a larger body." },
+        "auto_format": { "type": "boolean", "default": true, "description": "Pretty print JSON and XML bodies." },
+        "pager": { "type": "string", "default": "", "description": "Command of the pager, for example less. Empty disables the pager." },
+        "auto_pager_lines": { "type": "integer", "minimum": 0, "default": 0, "description": "Open the pager when a body has more lines than this value. 0 means never." },
+        "binary": { "type": "string", "enum": ["placeholder", "hex"], "default": "placeholder", "description": "Show a binary body as a short message or as a hex dump." }
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_entries": { "type": "integer", "minimum": 0, "default": 1000, "description": "Maximum number of history entries. History is not available yet. The setting is stored for a later version." },
+        "retention_days": { "type": "integer", "minimum": 0, "default": 30, "description": "Days to keep history entries. 0 means no limit. Not used yet." },
+        "exclude": { "type": "array", "items": { "type": "string" }, "default": [], "description": "Regular expressions. A request with a URL that matches is not saved in the history. Not used yet." }
+      }
+    },
+    "mouse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scroll_speed": { "type": "integer", "minimum": 1, "maximum": 20, "default": 3, "description": "Lines for each wheel step." },
+        "double_click_ms": { "type": "integer", "minimum": 100, "maximum": 2000, "default": 400, "description": "Maximum time between the two clicks of a double click, in milliseconds." },
+        "right_click_menu": { "type": "boolean", "default": true, "description": "Open the context menu with the right button." }
+      }
+    }
+  }
+}

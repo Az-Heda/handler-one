@@ -5,6 +5,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"handler-one/apps/gitlane"
+	"handler-one/apps/postcli"
 )
 
 // NewRootCommand returns the root command.
@@ -21,6 +22,6 @@ func NewRootCommand() *cobra.Command {
 	}
 	// The completion command still works, but the help does not list it.
 	root.CompletionOptions.HiddenDefaultCmd = true
-	root.AddCommand(gitlane.NewCommand())
+	root.AddCommand(gitlane.NewCommand(), postcli.NewCommand())
 	return root
 }
