@@ -52,7 +52,11 @@ func run() error {
 		return err
 	}
 
-	settings, err := st.LoadSettings()
+	app, err := newAppStore(st, filepath.Dir(path))
+	if err != nil {
+		return err
+	}
+	settings, err := app.LoadSettings()
 	if err != nil {
 		return err
 	}
@@ -64,7 +68,7 @@ func run() error {
 	}
 	ssh := sshclient.Client{KnownHostsPath: knownHosts}
 
-	_, err = tea.NewProgram(ui.New(st, secrets, ssh, settings)).Run()
+	_, err = tea.NewProgram(ui.New(app, secrets, ssh, settings)).Run()
 	return err
 }
 
