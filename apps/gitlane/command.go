@@ -42,7 +42,7 @@ func NewCommand() *cobra.Command {
 	}
 	f := cmd.Flags()
 	f.BoolVar(&o.ascii, "ascii", false, "draw the commit graph with ASCII characters")
-	f.StringVar(&o.cfgPath, "config", "", "path of the configuration file (default: config/gitlane/config.json next to the executable)")
+	f.StringVar(&o.cfgPath, "config", "", "path of the configuration file (json, yaml or toml; default: config/gitlane/ next to the executable)")
 	f.BoolVar(&o.example, "example-config", false, "print an example configuration file and exit")
 	f.BoolVar(&o.listKeys, "list-keys", false, "print the binding names for the configuration file and exit")
 	f.StringVar(&o.exportTheme, "export-theme", "", "write the colors in use to a theme file and exit")
@@ -122,7 +122,7 @@ func loadConfig(explicit string) (config.Config, error) {
 	}
 	p, err := config.DefaultPath()
 	if err != nil {
-		return config.Default(), nil // no configuration folder: use the defaults
+		return config.Default(), err
 	}
 	return config.Load(p, false)
 }

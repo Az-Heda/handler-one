@@ -164,13 +164,14 @@ func Default() Config {
 	}
 }
 
-// DefaultPath returns the place of the configuration file.
+// DefaultPath returns the place of the configuration file: config.json, config.yaml, config.yml
+// or config.toml. Without a file it returns the path of config.yaml.
 func DefaultPath() (string, error) {
 	dir, err := shared.AppDir(AppName)
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "config.json"), nil
+	return shared.Find(dir, "config")
 }
 
 // Load reads a configuration file. A missing file is an error only if required is true.
@@ -182,6 +183,9 @@ func Load(path string, required bool) (Config, error) {
 			return cfg, nil
 		}
 		return cfg, err
+	}
+	if data, err = shared.ToJSON(data, shared.FormatOf(path)); err != nil {
+		return cfg, fmt.Errorf("configuration: %w", err)
 	}
 	return Parse(data)
 }
@@ -402,7 +406,7 @@ func Save(path string, c Config) error {
 	if err := c.Validate(); err != nil {
 		return err
 	}
-	data, err := json.MarshalIndent(c, "", "  ")
+	data, err := shared.Marshal(c, shared.FormatOf(path))
 	if err != nil {
 		return err
 	}
@@ -410,7 +414,7 @@ func Save(path string, c Config) error {
 		return err
 	}
 	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, append(data, '\n'), 0o600); err != nil {
+	if err := os.WriteFile(tmp, data, 0o600); err != nil {
 		return err
 	}
 	return os.Rename(tmp, path)
