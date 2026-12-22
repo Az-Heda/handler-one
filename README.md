@@ -14,8 +14,11 @@ One executable for several terminal applications: `handler-one <application>`.
 ## Build
 
 ```
-go build -o bin/handler-one .
+make          # build bin/handler-one
+make check    # build, vet, format check and tests
 ```
+
+Other targets: `test`, `vet`, `fmt`, `bench`, `clean`.
 
 ## Applications
 
@@ -25,5 +28,4 @@ go build -o bin/handler-one .
 
 The documents in `apps/gitlane/` come from the standalone project. Their build commands and paths are not updated.
 
-To set the version that `gitlane -version` prints, build with
-`-ldflags "-X handler-one/apps/gitlane.version=v1.2.3"`.
+To set the version that `gitlane -version` prints, use `make build VERSION=v1.2.3`.
