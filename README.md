@@ -28,13 +28,15 @@ With `make`, this is `bin/config/`. Git ignores it.
 | Application | Files |
 |-------------|-------|
 | gitlane | `config.yaml`, `config.json` or `config.toml` |
-| postcli | `config.yaml`, `themes/`, `workspace/` |
+| postcli | `config.yaml`, `config.json` or `config.toml`; `themes/`, `workspace/` |
 | ssh | `.sqlite3`, `.secrets` (only without an OS keyring) |
 
 The folder of the executable must be writable.
 
-gitlane accepts JSON, YAML and TOML. Keep only one `config.*` file. gitlane saves in the format
-of that file, and makes `config.yaml` if there is none. Saving rewrites the file without comments.
+gitlane and postcli accept JSON, YAML and TOML. Keep only one `config.*` file in a folder. They
+save in the format of that file, and make `config.yaml` if there is none. The same applies to
+the postcli project folder `.postcli/`. postcli keeps the comments of YAML files. Other saves
+remove comments. postcli themes and workspace files stay YAML.
 
 ## Applications
 

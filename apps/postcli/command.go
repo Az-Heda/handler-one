@@ -66,9 +66,9 @@ func NewCommand() *cobra.Command {
 		},
 	}
 	p := cmd.PersistentFlags()
-	p.StringVar(&o.configFile, "config", "", "path of the user configuration file (default: config/postcli/config.yaml next to the executable, or $POSTCLI_CONFIG)")
+	p.StringVar(&o.configFile, "config", "", "path of the user configuration file (json, yaml or toml; default: config/postcli/ next to the executable, or $POSTCLI_CONFIG)")
 	p.StringVar(&o.profile, "profile", "", "name of the profile to use (default: $POSTCLI_PROFILE or the profile setting)")
-	p.StringVar(&o.keymap, "keymap", "", "path of a YAML file with a keys section")
+	p.StringVar(&o.keymap, "keymap", "", "path of a json, yaml or toml file with a keys section")
 	p.StringVar(&o.workspace, "workspace", "", "folder with the collections (default: the workspace setting)")
 	p.BoolVar(&o.noMouse, "no-mouse", false, "disable the mouse (same as --set ui.mouse=false)")
 	p.BoolVar(&o.noWatch, "no-watch", false, "do not look for changes of the files on the disk")
@@ -79,13 +79,16 @@ func NewCommand() *cobra.Command {
 }
 
 // loader builds the configuration loader from the flags and the environment.
-func (o *cliOptions) loader() config.Loader {
+func (o *cliOptions) loader() (config.Loader, error) {
 	user := o.configFile
 	if user == "" {
 		user = os.Getenv("POSTCLI_CONFIG")
 	}
 	if user == "" {
-		user = config.DefaultUserFile()
+		var err error
+		if user, err = config.DefaultUserFile(); err != nil {
+			return config.Loader{}, err
+		}
 	}
 	cwd, _ := os.Getwd()
 	set := map[string]string{}
@@ -96,11 +99,18 @@ func (o *cliOptions) loader() config.Loader {
 		k, v, _ := strings.Cut(s, "=")
 		set[strings.TrimSpace(k)] = v
 	}
-	return config.Loader{UserFile: user, ProjectFile: config.FindProjectFile(cwd), Profile: o.profile, Set: set, KeysFile: o.keymap}
+	project, err := config.FindProjectFile(cwd)
+	if err != nil {
+		return config.Loader{}, err
+	}
+	return config.Loader{UserFile: user, ProjectFile: project, Profile: o.profile, Set: set, KeysFile: o.keymap}, nil
 }
 
 func runTUI(o *cliOptions) error {
-	l := o.loader()
+	l, err := o.loader()
+	if err != nil {
+		return err
+	}
 	res, err := l.Load()
 	if err != nil {
 		return err

@@ -211,7 +211,7 @@ func TestFindProjectFile(t *testing.T) {
 	p := write(t, dir, ".postcli/config.yaml", "")
 	sub := filepath.Join(dir, "a", "b")
 	_ = os.MkdirAll(sub, 0o755)
-	if got := FindProjectFile(sub); got != p {
+	if got, err := FindProjectFile(sub); err != nil || got != p {
 		t.Errorf("found %q, want %q", got, p)
 	}
 }

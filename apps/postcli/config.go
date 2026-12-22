@@ -36,7 +36,11 @@ func newConfigCommand(o *cliOptions) *cobra.Command {
 			Short: short,
 			Args:  cobra.ExactArgs(args),
 			RunE: func(c *cobra.Command, a []string) error {
-				return run(c.OutOrStdout(), o.loader(), a)
+				l, err := o.loader()
+				if err != nil {
+					return err
+				}
+				return run(c.OutOrStdout(), l, a)
 			},
 		}
 		cmd.AddCommand(c)
@@ -51,7 +55,7 @@ func newConfigCommand(o *cliOptions) *cobra.Command {
 	set := sub("set <key> <value>", "Write a setting into the user file (or the project file)", 2, func(out io.Writer, l config.Loader, a []string) error {
 		return configSet(out, o, l, a[0], a[1])
 	})
-	set.Flags().BoolVar(&o.project, "project", false, "use the project file (.postcli/config.yaml)")
+	set.Flags().BoolVar(&o.project, "project", false, "use the project file (.postcli/config.*)")
 	sub("validate", "Check the files, the theme and the key bindings", 0, func(out io.Writer, l config.Loader, _ []string) error {
 		return configValidate(out, l)
 	})
@@ -164,13 +168,19 @@ func configPath(out io.Writer, l config.Loader) error {
 	return nil
 }
 
-const newFileTemplate = `# postcli configuration. See docs/configuration.md for all settings.
-# yaml-language-server: $schema=schema.json
-#
-# ui:
-#   theme: dark
-#   layout: horizontal
+const newFileHeader = `# postcli configuration. See docs/configuration.md for all settings.
 `
+
+// newFile returns the content of a new user file in the format of its extension.
+func newFile(path string) []byte {
+	switch strings.ToLower(filepath.Ext(path)) {
+	case ".json":
+		return []byte("{}\n")
+	case ".toml":
+		return []byte(newFileHeader + "#\n# [ui]\n# theme = \"dark\"\n# layout = \"horizontal\"\n")
+	}
+	return []byte(newFileHeader + "# yaml-language-server: $schema=schema.json\n#\n# ui:\n#   theme: dark\n#   layout: horizontal\n")
+}
 
 func configEdit(out io.Writer, l config.Loader) error {
 	if l.UserFile == "" {
@@ -180,7 +190,7 @@ func configEdit(out io.Writer, l config.Loader) error {
 		if err := os.MkdirAll(filepath.Dir(l.UserFile), 0o755); err != nil {
 			return err
 		}
-		if err := os.WriteFile(l.UserFile, []byte(newFileTemplate), 0o644); err != nil {
+		if err := os.WriteFile(l.UserFile, newFile(l.UserFile), 0o644); err != nil {
 			return err
 		}
 	}

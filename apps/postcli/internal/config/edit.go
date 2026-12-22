@@ -1,7 +1,6 @@
 package config
 
 import (
-	"bytes"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -11,7 +10,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// SetValues writes settings into a YAML file. Comments and other settings stay.
+// SetValues writes settings into a configuration file. Other settings stay. YAML files keep their comments.
 // The values are texts, parsed by the type of each setting. It validates the whole file before it writes.
 func SetValues(path string, values map[string]string) error {
 	return Update(path, values, nil)
@@ -24,8 +23,8 @@ func Update(path string, values map[string]string, unset []string) error {
 	data, err := os.ReadFile(path)
 	switch {
 	case err == nil:
-		if err := yaml.Unmarshal(data, &doc); err != nil {
-			return fmt.Errorf("%s: %s", path, yamlMessage(err))
+		if doc, err = parseDocument(path, data); err != nil {
+			return fmt.Errorf("%s: %w", path, err)
 		}
 	case os.IsNotExist(err):
 	default:
@@ -77,16 +76,11 @@ func Update(path string, values map[string]string, unset []string) error {
 	if errs := schema.Validate(path, &doc); len(errs) > 0 {
 		return errs
 	}
-	var buf bytes.Buffer
-	enc := yaml.NewEncoder(&buf)
-	enc.SetIndent(2)
-	if err := enc.Encode(&doc); err != nil {
+	out, err := encodeDocument(path, &doc)
+	if err != nil {
 		return err
 	}
-	if err := enc.Close(); err != nil {
-		return err
-	}
-	return writeAtomic(path, buf.Bytes())
+	return writeAtomic(path, out)
 }
 
 func setNode(m *yaml.Node, parts []string, v *yaml.Node) {

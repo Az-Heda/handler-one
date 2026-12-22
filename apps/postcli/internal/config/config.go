@@ -126,7 +126,7 @@ type Loader struct {
 	Profile     string              // profile selected by a flag. It has priority over the environment and the files.
 	Env         func(string) string // reads an environment variable. nil means os.Getenv.
 	Set         map[string]string   // values from flags, by setting path
-	KeysFile    string              // YAML file with a "keys:" section, from a flag
+	KeysFile    string              // file with a "keys" section, from a flag
 }
 
 // Result is the outcome of Load.
@@ -138,25 +138,33 @@ type Result struct {
 	Tree    map[string]any    // effective values, by section
 }
 
-// DefaultUserFile returns the path of the user file.
-func DefaultUserFile() string {
+// DefaultUserFile returns the path of the user file: config.json, config.yaml, config.yml or
+// config.toml in the folder of the application. Without a file it returns the path of config.yaml.
+func DefaultUserFile() (string, error) {
 	dir, err := shared.AppDir("postcli")
 	if err != nil {
-		return ""
+		return "", err
 	}
-	return filepath.Join(dir, "config.yaml")
+	return shared.Find(dir, "config")
 }
 
-// FindProjectFile searches .postcli/config.yaml in dir and in its parent folders.
-func FindProjectFile(dir string) string {
+// FindProjectFile searches .postcli/config.* in dir and in its parent folders. It returns ""
+// if there is no file.
+func FindProjectFile(dir string) (string, error) {
 	for {
-		p := filepath.Join(dir, ".postcli", "config.yaml")
-		if st, err := os.Stat(p); err == nil && !st.IsDir() {
-			return p
+		sub := filepath.Join(dir, ".postcli")
+		if st, err := os.Stat(sub); err == nil && st.IsDir() {
+			p, err := shared.Find(sub, "config")
+			if err != nil {
+				return "", err
+			}
+			if _, err := os.Stat(p); err == nil {
+				return p, nil
+			}
 		}
 		up := filepath.Dir(dir)
 		if up == dir {
-			return ""
+			return "", nil
 		}
 		dir = up
 	}
@@ -278,9 +286,9 @@ func readFile(schema *Schema, path string) (map[string]any, Errors) {
 		}
 		return nil, Errors{{Source: path, Msg: err.Error()}}
 	}
-	var doc yaml.Node
-	if err := yaml.Unmarshal(data, &doc); err != nil {
-		return nil, Errors{{Source: path, Msg: yamlMessage(err)}}
+	doc, err := parseDocument(path, data)
+	if err != nil {
+		return nil, Errors{{Source: path, Msg: err.Error()}}
 	}
 	if doc.Kind == 0 {
 		return map[string]any{}, nil // an empty file
