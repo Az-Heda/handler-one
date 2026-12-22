@@ -3,7 +3,6 @@ package gitlane
 
 import (
 	"context"
-	"flag"
 	"fmt"
 	"os"
 
@@ -20,47 +19,52 @@ func fail(format string, args ...any) {
 	os.Exit(1)
 }
 
-// NewCommand returns the gitlane command. The command parses its own flags with the flag
-// package, so flags such as -ascii work as in the standalone program.
-func NewCommand() *cobra.Command {
-	return &cobra.Command{
-		Use:                "gitlane [options] [path-to-repository]",
-		Short:              "Terminal Git client",
-		DisableFlagParsing: true,
-		Run: func(_ *cobra.Command, args []string) {
-			run(args)
-		},
-	}
+// options holds the flags of the command.
+type options struct {
+	ascii       bool
+	cfgPath     string
+	example     bool
+	listKeys    bool
+	exportTheme string
+	importTheme string
+	version     bool
 }
 
-func run(args []string) {
-	flags := flag.NewFlagSet("gitlane", flag.ExitOnError)
-	ascii := flags.Bool("ascii", false, "draw the commit graph with ASCII characters")
-	cfgPath := flags.String("config", "", "path of the configuration file (default: user configuration folder)")
-	example := flags.Bool("example-config", false, "print an example configuration file and exit")
-	listKeys := flags.Bool("list-keys", false, "print the binding names for the configuration file and exit")
-	exportTheme := flags.String("export-theme", "", "write the colors in use to a theme file and exit")
-	importTheme := flags.String("import-theme", "", "read a theme file, save its colors in the configuration file and exit")
-	version := flags.Bool("version", false, "print the version and exit")
-	flags.Usage = func() {
-		fmt.Fprintf(os.Stderr, "Usage: handler-one gitlane [options] [path-to-repository]\n")
-		flags.PrintDefaults()
+// NewCommand returns the gitlane command.
+func NewCommand() *cobra.Command {
+	var o options
+	cmd := &cobra.Command{
+		Use:   "gitlane [path-to-repository]",
+		Short: "Terminal Git client",
+		Run: func(_ *cobra.Command, args []string) {
+			run(o, args)
+		},
 	}
-	_ = flags.Parse(args) // ExitOnError: Parse does not return an error
+	f := cmd.Flags()
+	f.BoolVar(&o.ascii, "ascii", false, "draw the commit graph with ASCII characters")
+	f.StringVar(&o.cfgPath, "config", "", "path of the configuration file (default: user configuration folder)")
+	f.BoolVar(&o.example, "example-config", false, "print an example configuration file and exit")
+	f.BoolVar(&o.listKeys, "list-keys", false, "print the binding names for the configuration file and exit")
+	f.StringVar(&o.exportTheme, "export-theme", "", "write the colors in use to a theme file and exit")
+	f.StringVar(&o.importTheme, "import-theme", "", "read a theme file, save its colors in the configuration file and exit")
+	f.BoolVar(&o.version, "version", false, "print the version and exit")
+	return cmd
+}
 
+func run(o options, args []string) {
 	switch {
-	case *version:
+	case o.version:
 		fmt.Println("gitlane", buildVersion())
 		return
-	case *example:
+	case o.example:
 		fmt.Print(config.ExampleJSON())
 		return
-	case *exportTheme != "" || *importTheme != "":
-		if err := themeFile(*cfgPath, *exportTheme, *importTheme); err != nil {
+	case o.exportTheme != "" || o.importTheme != "":
+		if err := themeFile(o.cfgPath, o.exportTheme, o.importTheme); err != nil {
 			fail("%v", err)
 		}
 		return
-	case *listKeys:
+	case o.listKeys:
 		for _, n := range config.KeyNames() {
 			fmt.Println(n)
 		}
@@ -68,10 +72,10 @@ func run(args []string) {
 	}
 
 	path := "."
-	if flags.NArg() > 0 {
-		path = flags.Arg(0)
+	if len(args) > 0 {
+		path = args[0]
 	}
-	cfg, err := loadConfig(*cfgPath)
+	cfg, err := loadConfig(o.cfgPath)
 	if err != nil {
 		fail("%v", err)
 	}
@@ -82,19 +86,19 @@ func run(args []string) {
 		app = ui.New(repo)
 	case !git.IsNotRepo(err):
 		fail("%v", err)
-	case flags.NArg() > 0:
+	case len(args) > 0:
 		fail("%q is not a Git repository", path)
 	default:
 		app = ui.NewPicker() // the current folder is not a repository: the user picks a project
 	}
-	app.SetConfigPath(savePath(*cfgPath))
+	app.SetConfigPath(savePath(o.cfgPath))
 	if err := app.ApplyConfig(cfg); err != nil {
 		fail("%v", err)
 	}
 	if repo != nil {
 		app.MarkUsed()
 	}
-	if *ascii {
+	if o.ascii {
 		app.SetASCII(true)
 	}
 	if _, err := tea.NewProgram(app).Run(); err != nil {

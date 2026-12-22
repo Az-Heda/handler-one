@@ -28,4 +28,4 @@ Other targets: `test`, `vet`, `fmt`, `bench`, `clean`.
 
 The documents in `apps/gitlane/` come from the standalone project. Their build commands and paths are not updated.
 
-To set the version that `gitlane -version` prints, use `make build VERSION=v1.2.3`.
+To set the version that `gitlane --version` prints, use `make build VERSION=v1.2.3`.

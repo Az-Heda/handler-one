@@ -19,6 +19,8 @@ func NewRootCommand() *cobra.Command {
 			return c.Help()
 		},
 	}
+	// The completion command still works, but the help does not list it.
+	root.CompletionOptions.HiddenDefaultCmd = true
 	root.AddCommand(gitlane.NewCommand())
 	return root
 }
