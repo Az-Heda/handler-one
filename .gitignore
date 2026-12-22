@@ -1,0 +1,15 @@
+.claude
+
+# Local data and secrets of the applications
+.sqlite3
+*.sqlite3
+.secrets
+.secrets-*
+
+# Build output
+/handler-one
+/bin/
+/dist/
+*.exe
+*.test
+*.out
