@@ -12,6 +12,7 @@ import (
 	"handler-one/apps/gitlane/internal/config"
 	"handler-one/apps/gitlane/internal/git"
 	"handler-one/apps/gitlane/internal/ui"
+	shared "handler-one/shared/config"
 )
 
 func fail(format string, args ...any) {
@@ -115,16 +116,21 @@ func savePath(explicit string) string {
 	return p
 }
 
-// loadConfig reads the file from --config (required) or from the default path (optional).
+// loadConfig reads the common file and then the file from --config (required) or from the
+// default path (optional).
 func loadConfig(explicit string) (config.Config, error) {
+	common, err := shared.LoadCommon()
+	if err != nil {
+		return config.Default(), err
+	}
 	if explicit != "" {
-		return config.Load(explicit, true)
+		return config.LoadWith(explicit, true, common)
 	}
 	p, err := config.DefaultPath()
 	if err != nil {
 		return config.Default(), err
 	}
-	return config.Load(p, false)
+	return config.LoadWith(p, false, common)
 }
 
 // themeFile exports the colors in use to export, or imports the file import into the configuration file.

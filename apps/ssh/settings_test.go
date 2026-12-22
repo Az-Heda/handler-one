@@ -3,6 +3,7 @@ package ssh
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"handler-one/apps/ssh/internal/model"
@@ -74,5 +75,34 @@ func TestBadSettingsFile(t *testing.T) {
 		if _, err := open(t, dir).LoadSettings(); err == nil {
 			t.Errorf("%q: no error", text)
 		}
+	}
+}
+
+func TestCommonTheme(t *testing.T) {
+	dir := t.TempDir()
+	s := open(t, dir)
+	s.common = "nord" // newAppStore reads it from the common file
+	if got := loadTheme(t, s); got != "nord" {
+		t.Errorf("without a file = %q", got)
+	}
+	file := func() string {
+		data, err := os.ReadFile(s.path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(data)
+	}
+	// The common theme is not written, so that it can still change.
+	if err := s.SaveSettings(model.Settings{Theme: "nord"}); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(file(), "nord") {
+		t.Errorf("file = %q", file())
+	}
+	if err := s.SaveSettings(model.Settings{Theme: "dracula"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := loadTheme(t, s); got != "dracula" {
+		t.Errorf("own theme = %q", got)
 	}
 }

@@ -38,6 +38,19 @@ save in the format of that file, and make `config.yaml` if there is none. The sa
 the postcli project folder `.postcli/`. postcli keeps the comments of YAML files. Other saves
 remove comments. postcli themes and workspace files stay YAML.
 
+## Common file
+
+`config/common.yaml` (or `.json`, `.toml`) holds settings for all applications:
+
+```yaml
+theme: nord
+mouse: true
+```
+
+The order is: built-in defaults, the common file, the file of the application. postcli then
+applies its project file, environment variables and flags. ssh uses only `theme`. To make an
+application follow the common file again, delete the setting from its own file.
+
 ## Themes
 
 All applications use the themes of `shared/theme`: `default`, `nord`, `dracula`, `gruvbox`,

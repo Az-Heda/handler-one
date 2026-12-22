@@ -103,7 +103,15 @@ func (o *cliOptions) loader() (config.Loader, error) {
 	if err != nil {
 		return config.Loader{}, err
 	}
-	return config.Loader{UserFile: user, ProjectFile: project, Profile: o.profile, Set: set, KeysFile: o.keymap}, nil
+	commonFile, err := shared.CommonFile()
+	if err != nil {
+		return config.Loader{}, err
+	}
+	common, err := shared.LoadCommon()
+	if err != nil {
+		return config.Loader{}, err
+	}
+	return config.Loader{CommonFile: commonFile, Common: common, UserFile: user, ProjectFile: project, Profile: o.profile, Set: set, KeysFile: o.keymap}, nil
 }
 
 func runTUI(o *cliOptions) error {

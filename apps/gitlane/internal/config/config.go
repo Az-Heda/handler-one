@@ -143,6 +143,16 @@ type Config struct {
 	// Pinned lists the pinned references of each project: the key is the root folder of the
 	// repository, the values are full reference names such as refs/heads/main.
 	Pinned map[string][]string `json:"pinned,omitempty"`
+
+	// inherited holds the theme and the mouse setting without the own file. ownTheme and
+	// ownMouse report that the file has the setting. Save uses them.
+	inherited          *inherited
+	ownTheme, ownMouse bool
+}
+
+type inherited struct {
+	theme string
+	mouse bool
 }
 
 // ProjectName returns the name of a project folder: the own name, else the name of the folder.
@@ -176,23 +186,53 @@ func DefaultPath() (string, error) {
 
 // Load reads a configuration file. A missing file is an error only if required is true.
 func Load(path string, required bool) (Config, error) {
-	cfg := Default()
+	return LoadWith(path, required, shared.Common{})
+}
+
+// LoadWith is Load with the common settings of all applications. The file overrides them.
+func LoadWith(path string, required bool, common shared.Common) (Config, error) {
+	base := Default()
+	if common.Theme != "" {
+		base.Theme = common.Theme
+	}
+	if common.Mouse != nil {
+		base.Mouse = *common.Mouse
+	}
+	base.inherited = &inherited{theme: base.Theme, mouse: base.Mouse}
+
 	data, err := os.ReadFile(path)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) && !required {
-			return cfg, nil
+			return base, nil
 		}
-		return cfg, err
+		return base, err
 	}
 	if data, err = shared.ToJSON(data, shared.FormatOf(path)); err != nil {
-		return cfg, fmt.Errorf("configuration: %w", err)
+		return base, fmt.Errorf("configuration: %w", err)
 	}
-	return Parse(data)
+	cfg, err := parse(data, base)
+	if err != nil {
+		return base, err
+	}
+	var own struct {
+		Theme *string `json:"theme"`
+		Mouse *bool   `json:"mouse"`
+	}
+	if err := json.Unmarshal(data, &own); err != nil {
+		return base, fmt.Errorf("configuration: %w", err)
+	}
+	cfg.ownTheme, cfg.ownMouse = own.Theme != nil, own.Mouse != nil
+	return cfg, nil
 }
 
 // Parse reads a configuration from JSON. Unknown fields are errors, so a typo does not go unnoticed.
 func Parse(data []byte) (Config, error) {
-	cfg := Default()
+	return parse(data, Default())
+}
+
+// parse reads JSON on top of base.
+func parse(data []byte, base Config) (Config, error) {
+	cfg := base
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&cfg); err != nil {
@@ -401,12 +441,35 @@ func ExampleJSON() string {
 	return string(data) + "\n"
 }
 
+// fileContent returns what Save writes. The theme and the mouse setting are left out while
+// they come from the defaults or from the common file, so that they can still change there.
+func (c Config) fileContent() any {
+	base := c.inherited
+	if base == nil {
+		d := Default()
+		base = &inherited{theme: d.Theme, mouse: d.Mouse}
+	}
+	out := struct {
+		Config
+		// These fields hide the fields of Config with the same names.
+		Theme *string `json:"theme,omitempty"`
+		Mouse *bool   `json:"mouse,omitempty"`
+	}{Config: c}
+	if c.ownTheme || c.Theme != base.theme {
+		out.Theme = &c.Theme
+	}
+	if c.ownMouse || c.Mouse != base.mouse {
+		out.Mouse = &c.Mouse
+	}
+	return out
+}
+
 // Save writes the configuration to path. It creates the folder if needed and replaces the file in one step.
 func Save(path string, c Config) error {
 	if err := c.Validate(); err != nil {
 		return err
 	}
-	data, err := shared.Marshal(c, shared.FormatOf(path))
+	data, err := shared.Marshal(c.fileContent(), shared.FormatOf(path))
 	if err != nil {
 		return err
 	}

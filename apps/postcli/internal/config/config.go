@@ -112,6 +112,7 @@ type Mouse struct {
 // Names of the layers, used in error messages and in "config list".
 const (
 	SourceDefault = "default"
+	SourceCommon  = "common file"
 	SourceUser    = "user file"
 	SourceProject = "project file"
 	SourceProfile = "profile"
@@ -122,6 +123,8 @@ const (
 // Loader describes where the settings come from.
 type Loader struct {
 	UserFile    string              // path of the user file. Empty means no user file.
+	CommonFile  string              // path of the common file of all applications. Empty means none.
+	Common      shared.Common       // the settings of the common file
 	ProjectFile string              // path of the project file. Empty means no project file.
 	Profile     string              // profile selected by a flag. It has priority over the environment and the files.
 	Env         func(string) string // reads an environment variable. nil means os.Getenv.
@@ -191,6 +194,17 @@ func (l Loader) Load() (*Result, error) {
 	var errs Errors
 
 	layers := []layer{{SourceDefault, schema.Defaults()}}
+	if l.CommonFile != "" {
+		res.Files = append(res.Files, l.CommonFile)
+		ui := map[string]any{}
+		if l.Common.Theme != "" {
+			ui["theme"] = l.Common.Theme
+		}
+		if l.Common.Mouse != nil {
+			ui["mouse"] = *l.Common.Mouse
+		}
+		layers = append(layers, layer{SourceCommon, map[string]any{"ui": ui}})
+	}
 	for _, f := range []struct{ name, path string }{{SourceUser, l.UserFile}, {SourceProject, l.ProjectFile}} {
 		if f.path == "" {
 			continue
