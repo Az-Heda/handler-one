@@ -14,10 +14,12 @@ import (
 	"sort"
 	"strings"
 	"unicode"
+
+	shared "handler-one/shared/config"
 )
 
-// AppDir is the name of the folder in the user configuration directory.
-const AppDir = "gitlane"
+// AppName is the name of the configuration folder of the application.
+const AppName = "gitlane"
 
 // ColorValue is a color for light and dark terminals. In JSON it is a string or {"light": "...", "dark": "..."}.
 type ColorValue struct {
@@ -164,11 +166,11 @@ func Default() Config {
 
 // DefaultPath returns the place of the configuration file.
 func DefaultPath() (string, error) {
-	dir, err := os.UserConfigDir()
+	dir, err := shared.AppDir(AppName)
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, AppDir, "config.json"), nil
+	return filepath.Join(dir, "config.json"), nil
 }
 
 // Load reads a configuration file. A missing file is an error only if required is true.

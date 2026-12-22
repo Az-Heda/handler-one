@@ -14,6 +14,7 @@ import (
 	"handler-one/apps/postcli/internal/app"
 	"handler-one/apps/postcli/internal/config"
 	"handler-one/apps/postcli/internal/store"
+	shared "handler-one/shared/config"
 )
 
 // version is set at build time with -ldflags "-X handler-one/apps/postcli.version=...".
@@ -65,7 +66,7 @@ func NewCommand() *cobra.Command {
 		},
 	}
 	p := cmd.PersistentFlags()
-	p.StringVar(&o.configFile, "config", "", "path of the user configuration file (default: <user config dir>/postcli/config.yaml, or $POSTCLI_CONFIG)")
+	p.StringVar(&o.configFile, "config", "", "path of the user configuration file (default: config/postcli/config.yaml next to the executable, or $POSTCLI_CONFIG)")
 	p.StringVar(&o.profile, "profile", "", "name of the profile to use (default: $POSTCLI_PROFILE or the profile setting)")
 	p.StringVar(&o.keymap, "keymap", "", "path of a YAML file with a keys section")
 	p.StringVar(&o.workspace, "workspace", "", "folder with the collections (default: the workspace setting)")
@@ -114,11 +115,11 @@ func runTUI(o *cliOptions) error {
 	if root == "" {
 		base := filepath.Dir(l.UserFile)
 		if l.UserFile == "" {
-			dir, err := os.UserConfigDir()
+			dir, err := shared.AppDir("postcli")
 			if err != nil {
 				return fmt.Errorf("cannot find the config folder: %w (use --workspace)", err)
 			}
-			base = filepath.Join(dir, "postcli")
+			base = dir
 		}
 		root = filepath.Join(base, "workspace")
 	}

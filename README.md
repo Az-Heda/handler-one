@@ -20,6 +20,18 @@ make check    # build, vet, format check and tests
 
 Other targets: `test`, `vet`, `fmt`, `bench`, `clean`.
 
+## Configuration and data
+
+Each application keeps its files in `config/<application>/` next to the executable.
+With `make`, this is `bin/config/`. Git ignores it.
+
+| Application | Files |
+|-------------|-------|
+| gitlane | `config.json` |
+| postcli | `config.yaml`, `themes/`, `workspace/` |
+
+The folder of the executable must be writable.
+
 ## Applications
 
 | Command | Description | Code |

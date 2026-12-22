@@ -1,6 +1,7 @@
 .claude
 
 # Local data and secrets of the applications
+/config/
 .sqlite3
 *.sqlite3
 .secrets

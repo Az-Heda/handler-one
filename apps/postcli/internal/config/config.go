@@ -14,6 +14,8 @@ import (
 	"strings"
 
 	"gopkg.in/yaml.v3"
+
+	shared "handler-one/shared/config"
 )
 
 // Config holds the effective settings.
@@ -138,11 +140,11 @@ type Result struct {
 
 // DefaultUserFile returns the path of the user file.
 func DefaultUserFile() string {
-	dir, err := os.UserConfigDir()
+	dir, err := shared.AppDir("postcli")
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(dir, "postcli", "config.yaml")
+	return filepath.Join(dir, "config.yaml")
 }
 
 // FindProjectFile searches .postcli/config.yaml in dir and in its parent folders.
