@@ -1,7 +1,11 @@
 // Package cmd builds the root command. Each application adds one subcommand.
 package cmd
 
-import "github.com/spf13/cobra"
+import (
+	"github.com/spf13/cobra"
+
+	"handler-one/apps/gitlane"
+)
 
 // NewRootCommand returns the root command.
 func NewRootCommand() *cobra.Command {
@@ -15,6 +19,6 @@ func NewRootCommand() *cobra.Command {
 			return c.Help()
 		},
 	}
-	// Add the subcommand of each application here.
+	root.AddCommand(gitlane.NewCommand())
 	return root
 }

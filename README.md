@@ -16,3 +16,14 @@ One executable for several terminal applications: `handler-one <application>`.
 ```
 go build -o bin/handler-one .
 ```
+
+## Applications
+
+| Command | Description | Code |
+|---------|-------------|------|
+| `handler-one gitlane [options] [path]` | Terminal Git client. | `apps/gitlane/` |
+
+The documents in `apps/gitlane/` come from the standalone project. Their build commands and paths are not updated.
+
+To set the version that `gitlane -version` prints, build with
+`-ldflags "-X handler-one/apps/gitlane.version=v1.2.3"`.
