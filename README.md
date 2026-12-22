@@ -1,24 +1,36 @@
 # handler-one
 
-One executable for several terminal applications: `handler-one <application>`.
+One executable for several terminal applications, written in Go with
+[Bubble Tea](https://charm.land) and [cobra](https://github.com/spf13/cobra).
+
+| Command | Application | Documentation |
+|---------|-------------|---------------|
+| `handler-one gitlane [flags] [path]` | Git client with a commit graph | [apps/gitlane](apps/gitlane/README.md) |
+| `handler-one postcli [flags]` | API client, like Postman (early development) | [apps/postcli](apps/postcli/README.md) |
+| `handler-one postcli config <command>` | postcli settings | [apps/postcli](apps/postcli/README.md#configuration) |
+| `handler-one ssh` | SSH connection manager | [apps/ssh](apps/ssh/README.md) |
+
+## Build
+
+Requirements: the Go version in `go.mod`. gitlane also needs `git` in `PATH`.
+
+```
+make          # build bin/handler-one
+make check    # build, vet, format check and tests
+./bin/handler-one --help
+```
+
+Other targets: `test`, `vet`, `fmt`, `bench`, `clean`. To set the version that
+`gitlane --version` and `postcli --version` print, use `make build VERSION=v1.2.3`.
 
 ## Layout
 
 | Path | Content |
 |------|---------|
-| `main.go` | Entry point. |
-| `cmd/` | Root command. |
+| `main.go`, `cmd/` | Entry point and root command. |
 | `apps/` | One folder for each application. |
-| `shared/` | Code that two or more applications use. |
-
-## Build
-
-```
-make          # build bin/handler-one
-make check    # build, vet, format check and tests
-```
-
-Other targets: `test`, `vet`, `fmt`, `bench`, `clean`.
+| `shared/` | Code that two or more applications use: configuration and themes. |
+| `.claude/` | Rules for Claude Code. |
 
 ## Configuration and data
 
@@ -37,15 +49,6 @@ All applications accept JSON, YAML and TOML. Keep only one `config.*` file in a 
 save in the format of that file, and make `config.yaml` if there is none. The same applies to
 the postcli project folder `.postcli/`. postcli keeps the comments of YAML files. Other saves
 remove comments. postcli themes and workspace files stay YAML.
-
-## gitlane command line
-
-Press `:` in the history or changes view. Type a command name (`new_branch`), words of its
-description (`branch`) or its key (`b`), choose with the arrow keys and press `enter`.
-
-With `command_only` (Settings, "Command mode") the action keys of these two views are off. Only
-the movement keys, `tab`, `enter`, `esc`, `ctrl+c` and `:` work. Dialogs and full-screen views
-keep their keys.
 
 ## Common file
 
@@ -67,15 +70,3 @@ All applications use the themes of `shared/theme`: `default`, `nord`, `dracula`,
 `blossom-pink`, `pollen-gold` and `spring-sky`. Each theme has colors for light and dark
 terminals. Each application still has its own theme setting.
 
-## Applications
-
-| Command | Description | Code |
-|---------|-------------|------|
-| `handler-one gitlane [options] [path]` | Terminal Git client. | `apps/gitlane/` |
-| `handler-one postcli [flags]` | Terminal API client. | `apps/postcli/` |
-| `handler-one postcli config <command>` | postcli settings. | `apps/postcli/` |
-| `handler-one ssh` | SSH connection manager. | `apps/ssh/` |
-
-The documents in `apps/gitlane/`, `apps/postcli/` and `apps/ssh/` come from the standalone projects. Their build commands and paths are not updated.
-
-To set the version that `gitlane --version` and `postcli --version` print, use `make build VERSION=v1.2.3`.

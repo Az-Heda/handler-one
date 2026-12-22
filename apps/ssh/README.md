@@ -1,16 +1,17 @@
-# bubble-ssh
+# ssh
 
 A terminal application to save SSH connections and open them from a menu.
 It is written in Go and uses [Bubble Tea](https://charm.land) v2.
+It is part of [handler-one](../../README.md) and was the standalone program `bubble-ssh`.
 
-> Status: planning. The application is not implemented yet. This document describes the target behavior. See [ROADMAP.md](ROADMAP.md).
+> The application works, but the SSH connection code has no automated test against a server. See [the roadmap](../../.claude/apps/ssh-roadmap.md).
 
 ## Features
 
 - Save SSH connections: host, port, user, password or key, and notes about the machine.
 - Open a connection and use the remote shell in the same terminal.
 - Create, update and delete connections.
-- Choose the color theme from the Tailwind CSS 500 colors.
+- Choose one of the themes that all handler-one applications share.
 
 ## Main menu
 
@@ -39,21 +40,11 @@ It is written in Go and uses [Bubble Tea](https://charm.land) v2.
 
 ## Installation
 
-Requirements: Go (latest stable version).
+Build `handler-one` as described in the [main README](../../README.md). Then run:
 
 ```
-git clone <repository-url>
-cd bubble-ssh
-go build -o bubble-ssh ./cmd/bubble-ssh
+handler-one ssh
 ```
-
-Run the program:
-
-```
-./bubble-ssh
-```
-
-On Windows, run `bubble-ssh.exe`.
 
 ## Usage
 
@@ -65,21 +56,15 @@ On Windows, run `bubble-ssh.exe`.
 | `Esc` | Go back. |
 | `Ctrl+C` | Quit. |
 
-These keys are planned. They can change during development.
-
 ## Themes
 
-The accent color is one of the Tailwind CSS 500 colors:
-
-`red-500`, `orange-500`, `amber-500`, `yellow-500`, `lime-500`, `green-500`, `emerald-500`, `teal-500`, `cyan-500`, `sky-500`, `blue-500`, `indigo-500`, `violet-500`, `purple-500`, `fuchsia-500`, `pink-500`, `rose-500`.
-
-Change the theme in **Settings**. The change is applied at once.
+The themes are listed in the [main README](../../README.md). Change the theme in **Settings**. It applies at once and is saved in `config/ssh/config.yaml` (or `.json`, `.toml`). Without an own theme, ssh uses the common file.
 
 ## Data and security
 
-- The application stores data in a SQLite database in a file named `.sqlite3`. The file is in the same folder as the executable. To back up or move your data, copy this file.
-- Passwords are not stored in the database. The application stores them in the operating system keyring.
-- If no keyring is available, the application stores passwords in an encrypted file named `.secrets`, in the same folder as the executable. The file uses AES-256-GCM. A master password protects it. The application asks for the master password when it starts. The application cannot recover a lost master password.
+- The application stores the connections in a SQLite database, `config/ssh/.sqlite3` next to the executable. To back up or move your data, copy this file.
+- Passwords are not stored in the database. The application stores them in the operating system keyring, under the service name `bubble-ssh`.
+- If no keyring is available, the application stores passwords in an encrypted file named `.secrets`, in the same folder as the database. The file uses AES-256-GCM. A master password protects it. The application asks for the master password when it starts. The application cannot recover a lost master password.
 - When you update a connection, an empty password field keeps the saved password.
 - The application sets the database file permissions to owner-only (`0600`) where the operating system supports it.
 - To move your data to another computer, copy `.sqlite3`. Passwords in the operating system keyring do not move with the file. Enter them again on the new computer. If you use the encrypted file, copy `.secrets` also.
@@ -90,16 +75,7 @@ Change the theme in **Settings**. The change is applied at once.
 
 ## Development
 
-```
-go build ./...
-go test ./...
-go vet ./...
-```
+Run `make check` in the repository root.
 
 Automated tests must not open SSH connections. The project owner tests the SSH connection manually.
 
-See [CLAUDE.md](CLAUDE.md) for the architecture and the project rules.
-
-## License
-
-No license. This project is private and for personal use.

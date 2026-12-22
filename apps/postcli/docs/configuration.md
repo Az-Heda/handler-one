@@ -7,9 +7,8 @@ postcli has a setting for each behavior of the interface. This page describes ho
 The app reads settings from these layers. A later layer overrides an earlier layer.
 
 1. Built-in defaults.
-2. User file: `<user config folder>/postcli/config.yaml`.
-   Linux: `~/.config/postcli/config.yaml`. macOS: `~/Library/Application Support/postcli/config.yaml`. Windows: `%APPDATA%\postcli\config.yaml`.
-3. Project file: `.postcli/config.yaml`. The app searches the current folder and its parent folders. Commit this file to share settings with a team.
+2. Common file: `config/common.*` next to the executable (`theme` and `mouse`), then the user file: `config/postcli/config.yaml`, `.json` or `.toml` next to the executable.
+3. Project file: `.postcli/config.*` (JSON, YAML or TOML). The app searches the current folder and its parent folders. Commit this file to share settings with a team.
 4. Profile: the section `profiles.<name>` of the files above. See [Profiles](#profiles).
 5. Environment variables: `POSTCLI_<SETTING>`. See the table below for the name of each setting.
 6. Flags: `--set key=value`, `--no-mouse`, `--keymap <file>`.
@@ -25,7 +24,7 @@ config.yaml:4: ui.sidebar.width: must be at most 120 (got 500)
 config.yaml:5: ui.sidebar: unknown setting "positon" (did you mean "position"?)
 ```
 
-Use `postcli config validate` to check the files, the theme and the key bindings without the interface. To use the schema in an editor, add this line at the top of the YAML file: `# yaml-language-server: $schema=<path to schema.json>`. Use `postcli config schema` to print the schema.
+Use `handler-one postcli config validate` to check the files, the theme and the key bindings without the interface. To use the schema in an editor, add this line at the top of the YAML file: `# yaml-language-server: $schema=<path to schema.json>`. Use `handler-one postcli config schema` to print the schema.
 
 ## Example
 
@@ -126,7 +125,7 @@ The `keys` section changes the keys of single actions. `ui.keymap` selects a pre
 
 ## Themes
 
-`ui.theme` is a built-in name (`dark`, `light`, `high-contrast`, `solarized`, `dracula`, `nord`, `tokyo-night`) or the name of a user theme. A user theme is a YAML file `<name>.yaml` in `ui.theme_dir` (default: the `themes` folder next to the user file).
+`ui.theme` is a built-in name (see the table above) or the name of a user theme. A user theme is a YAML file `<name>.yaml` in `ui.theme_dir` (default: the `themes` folder next to the user file).
 
 ```yaml
 name: my-theme
@@ -163,14 +162,14 @@ The app watches the configuration files. A change applies at once, without resta
 ## Commands
 
 ```
-postcli config list                 all settings, values and layers
-postcli config get ui.theme         the effective value of one setting
-postcli config set ui.theme nord    write a setting into the user file
-postcli config set --project ui.layout vertical
-postcli config validate             check the files, the theme and the keys
-postcli config edit                 open the user file in the editor
-postcli config path                 the paths of the files
-postcli config schema               print the JSON Schema
+handler-one postcli config list                 all settings, values and layers
+handler-one postcli config get ui.theme         the effective value of one setting
+handler-one postcli config set ui.theme nord    write a setting into the user file
+handler-one postcli config set --project ui.layout vertical
+handler-one postcli config validate             check the files, the theme and the keys
+handler-one postcli config edit                 open the user file in the editor
+handler-one postcli config path                 the paths of the files
+handler-one postcli config schema               print the JSON Schema
 ```
 
 Global flags for all commands: `--config <file>` (use another user file), `--profile <name>`, `--set key=value` (repeat the flag).

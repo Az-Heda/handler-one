@@ -2,9 +2,9 @@
 
 A terminal Git client inspired by GitKraken. It shows the commit graph, branches, diffs and the working tree in one TUI. It is written in Go with [Bubble Tea v2](https://charm.land/bubbletea).
 
-> **Status:** Phases 0 to 6 are done. See [ROADMAP.md](ROADMAP.md).
+> **Status:** Phases 0 to 6 are done. See [the roadmap](../../.claude/apps/gitlane-roadmap.md).
 >
-> **Name:** the project is called `gitlane`. It was `kraken-tui` before. Check that the name is free in your registry before you publish.
+> gitlane is part of [handler-one](../../README.md). Start it with `handler-one gitlane`.
 
 ## Goals
 
@@ -42,19 +42,18 @@ A terminal Git client inspired by GitKraken. It shows the commit graph, branches
 
 ## Install
 
-Download an archive for Windows, Linux or macOS from the releases page. Or build from source. Build the executable first. Then start it.
+Build `handler-one` as described in the [main README](../../README.md). Then start gitlane:
 
-```powershell
-go build -o gitlane.exe ./cmd/gitlane
-./gitlane.exe [options] [path-to-repository]
+```
+handler-one gitlane [flags] [path-to-repository]
 ```
 
 Do not use `go run` on this project.
 
-| Option | Meaning |
-|--------|---------|
+| Flag | Meaning |
+|------|---------|
 | `--ascii` | Draw the commit graph with ASCII characters |
-| `--config <file>` | Read this configuration file. The default file is in the user configuration folder (see Configuration) |
+| `--config <file>` | Read this configuration file (JSON, YAML or TOML). See Configuration for the default |
 | `--example-config` | Print an example configuration file |
 | `--list-keys` | Print the binding names that the configuration accepts |
 | `--export-theme <file>` | Write all colors in use (preset and own colors) to a theme file and exit |
@@ -206,13 +205,19 @@ In the commit dialog: `ctrl+s` saves, `ctrl+t` switches amend on or off, `esc` c
 
 Set `"mouse": true` in the configuration. Click a row to select it. Turn the wheel to scroll the pane under the pointer. The terminal cannot select text while the mouse is on (most terminals allow `shift` + drag).
 
+## Command line and command mode
+
+Press `:` in the history or changes view. The command line opens at the bottom, and the matches open above it. Type a command name (`new_branch`), words of its description (`branch`) or its key (`b`). Choose with the arrow keys or `tab`, run with `enter`, leave with `esc`.
+
+With command mode (Settings, or `command_only` in the file) the action keys of these two views are off. Only the movement keys, `tab`, `enter`, `esc`, `ctrl+c` and `:` work. Dialogs and full-screen views keep their keys. Type `:settings` to turn it off again.
+
 ## Settings and projects
 
 Press `,` to open the settings view. Move with the arrows. Press `enter` (or `→`) to change a value, `←` to change it back. Every change applies at once and is saved to the configuration file.
 
 | Group | Settings |
 |-------|----------|
-| Behavior | Key map preset (`default`, `vim`), mouse, pull mode (`ff-only`, `merge`, `rebase`), status refresh interval, side-by-side diff at start |
+| Behavior | Key map preset (`default`, `vim`), command mode, mouse, pull mode (`ff-only`, `merge`, `rebase`), status refresh interval, side-by-side diff at start |
 | View | ASCII graph, graph on or off, author column on or off, date format, tab width in diffs |
 | Title bar | Show ahead / behind, stash count and operation in progress |
 | Layout | Commit list height, branch pane width, width below which the branch pane hides |
@@ -232,13 +237,13 @@ Press `ctrl+o` to open the projects view. A project is the folder of a Git repos
 | `x` | Remove the project from the list (the folder stays on the disk). The name, the group and the last use are removed too |
 
 The view lists the groups by name (case does not matter) and shows the group before the path, for example `[work] api  C:\\work\\api`. Projects without a group come last. A project that you opened shows `used <date>` (the date format of the settings). Each row shows the name, then the path. The setting "Project order" chooses the order inside a group: `name` (alphabetically, case does not matter, default), `added` (order of addition) or `recent` (last use first, never used last). The program stores the time when you open a project in the view and when you start the program in a folder that is a project.
-If you start `gitlane` without a path in a folder that is not a repository, it shows only the projects view. It opens no project by itself. `enter` opens a project, `a` adds one, `,` opens the settings and `q` quits. You cannot close this view. A path argument that is not a repository is an error. Single key bindings are not in the settings view: set them in the file (see below).
+If you start gitlane without a path in a folder that is not a repository, it shows only the projects view. It opens no project by itself. `enter` opens a project, `a` adds one, `,` opens the settings and `q` quits. You cannot close this view. A path argument that is not a repository is an error. Single key bindings are not in the settings view: set them in the file (see below).
 
 ### Theme presets and theme files
 
 The setting "Theme preset" chooses `default`, `nord`, `dracula`, `gruvbox`, `solarized`, `tokyonight`, `catppuccin`, `rosepine`, `everforest`, `kanagawa`, `onedark`, `blossom-pink`, `pollen-gold` or `spring-sky`. Each preset has colors for light and for dark terminals. Your own colors stay on top of the preset: press `x` on a color row to go back to the preset color.
 
-`gitlane --export-theme my.json` writes every color in use to a file. `gitlane --import-theme my.json` reads such a file and saves its colors in the configuration file. The import sets the preset to `default`, so the file alone decides the colors. The file has the form `{"colors": {"branch": "#87d787", "tag": {"light": "#005f87", "dark": "#5fafd7"}}}`. It can hold only some colors.
+`handler-one gitlane --export-theme my.json` writes every color in use to a file. `handler-one gitlane --import-theme my.json` reads such a file and saves its colors in the configuration file. The import sets the preset to `default`, so the file alone decides the colors. The file has the form `{"colors": {"branch": "#87d787", "tag": {"light": "#005f87", "dark": "#5fafd7"}}}`. It can hold only some colors.
 
 ### Key map presets
 
@@ -275,7 +280,9 @@ Before the first run of a command in a session, the program shows the full comma
 
 ## Configuration
 
-The configuration file is JSON. The default place is `gitlane/config.json` in the user configuration folder (`%AppData%` on Windows, `~/.config` on Linux). The settings view rewrites the file in the same format. A missing file is not an error. Unknown fields, wrong values and duplicate keys are errors, and the program does not start.
+The configuration file is `config/gitlane/config.yaml`, `config.json` or `config.toml` next to the executable. Keep only one. The settings view rewrites the file in the same format, without comments. A new file is YAML. A missing file is not an error. Unknown fields, wrong values and duplicate keys are errors, and the program does not start.
+
+`theme` and `mouse` can also come from the common file (see the [main README](../../README.md)). gitlane writes them into its own file only when you set them for gitlane. The example shows the fields in JSON:
 
 ```json
 {
@@ -291,6 +298,7 @@ The configuration file is JSON. The default place is `gitlane/config.json` in th
   },
   "view": { "show_graph": true, "show_author": true, "date_format": "2006-01-02", "tab_width": 4, "syntax": true, "word_diff": true, "ignore_whitespace": false },
   "mouse": false,
+  "command_only": false,
   "git": { "pull_mode": "ff-only" },
   "theme": "default",
   "keymap": "default",
@@ -305,11 +313,12 @@ The configuration file is JSON. The default place is `gitlane/config.json` in th
 }
 ```
 
-- `keys`: a binding name and the list of keys. Run `gitlane --list-keys` for the names. A key is a letter (`G`), `ctrl+f`, `alt+x`, `shift+tab`, `space`, `enter`, `esc`, `tab`, an arrow name or `pgup`. The help view and the palette show the new keys.
+- `keys`: a binding name and the list of keys. Run `handler-one gitlane --list-keys` for the names. A key is a letter (`G`), `ctrl+f`, `alt+x`, `shift+tab`, `space`, `enter`, `esc`, `tab`, an arrow name or `pgup`. The help view and the palette show the new keys.
 - `colors`: a name and a color. A color is `#rrggbb`, a number from 0 to 255, or an object with `light` and `dark`. Names: `title`, `selected` (background), `status`, `muted`, `error`, `border`, `border_focus`, `hash`, `author`, `date`, `added`, `removed`, `hunk`, `head`, `branch`, `remote`, `tag`, `syntax_keyword`, `syntax_string`, `syntax_comment`, `syntax_number`, `lane_1` to `lane_8`.
 - `view.date_format`: one of `2006-01-02`, `02/01/2006`, `01/02/2006`, `02 Jan 06` (Go date layouts). `view.tab_width`: 1 to 8. `view.syntax`, `view.word_diff`: syntax colors and changed-word marks in diffs. `view.ignore_whitespace`: start with white space ignored.
 - `git.pull_mode`: `ff-only` (default: never creates a commit and fails if the branches diverged), `merge` or `rebase`. With `rebase`, the program asks first if you have local commits. If the pull stops with conflicts, use the conflict view as for any rebase or merge.
 - `theme`: a color preset (`default`, `nord`, `dracula`, `gruvbox`, `solarized`, `tokyonight`, `catppuccin`, `rosepine`, `everforest`, `kanagawa`, `onedark`, `blossom-pink`, `pollen-gold`, `spring-sky`). `colors` changes single colors of the preset.
+- `command_only`: turn off the action keys (see Command line and command mode).
 - `keymap`: a key preset (`default`, `vim`). `keys` changes single bindings of the preset.
 - `status_bar`: `ahead_behind`, `stash`, `operation` turn the items of the title bar on or off.
 - `layouts`: named layouts (same fields as `layout`). The program writes them in the layouts view.
@@ -329,30 +338,27 @@ git commit-graph write --reachable
 
 ## Develop
 
+Run these in the repository root:
+
 ```
-make build   # build the executable
+make build   # build bin/handler-one
 make check   # build, vet, gofmt check and tests
 make bench   # benchmarks
 ```
 
-Without `make`, run the `go build`, `go vet` and `go test ./...` commands from the Makefile.
-
 The tests start many `git` processes. A full run can take several minutes on a machine with an aggressive antivirus.
 
 ```
-cmd/gitlane/   Program entry point
+command.go        cobra command
 internal/git/     Git commands and output parsers
 internal/graph/   Commit graph layout algorithm
 internal/ui/      Bubble Tea models, views and styles
 internal/config/  Settings and key bindings
 ```
 
-Release builds use GoReleaser (`.goreleaser.yaml`). A pushed tag that starts with `v` starts the release workflow.
-
 ## Documents
 
-- [ROADMAP.md](ROADMAP.md): phases and tasks.
-- [CLAUDE.md](CLAUDE.md): rules for Claude Code in this repository.
+- [the roadmap](../../.claude/apps/gitlane-roadmap.md): phases and tasks. It was written for the standalone project.
 - [docs/screens.md](docs/screens.md): text captures of the views.
 
 ## Licence
