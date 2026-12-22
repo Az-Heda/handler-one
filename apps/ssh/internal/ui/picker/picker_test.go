@@ -27,7 +27,7 @@ func choose(m *Model, keys ...string) any {
 }
 
 func TestModes(t *testing.T) {
-	th := theme.New("indigo")
+	th := theme.New("default", true)
 	got := choose(New(th, nav.ModeConnect, conns()), "down", "enter")
 	if m, ok := got.(nav.ConnectMsg); !ok || m.Conn.ID != 2 {
 		t.Errorf("connect: got %#v", got)
@@ -43,14 +43,14 @@ func TestModes(t *testing.T) {
 }
 
 func TestBack(t *testing.T) {
-	m := New(theme.New("indigo"), nav.ModeConnect, conns())
+	m := New(theme.New("default", true), nav.ModeConnect, conns())
 	if got := choose(m, "esc"); got != (nav.OpenMenuMsg{}) {
 		t.Errorf("got %#v", got)
 	}
 }
 
 func TestEmptyList(t *testing.T) {
-	m := New(theme.New("indigo"), nav.ModeConnect, nil)
+	m := New(theme.New("default", true), nav.ModeConnect, nil)
 	if got := choose(m, "enter"); got != nil {
 		t.Errorf("enter on an empty list: got %#v", got)
 	}
@@ -68,7 +68,7 @@ func TestLongListScrolls(t *testing.T) {
 	for i := 0; i < 50; i++ {
 		list = append(list, model.Connection{ID: int64(i + 1), Name: "n", Host: "h", User: "u", Port: 22})
 	}
-	m := New(theme.New("indigo"), nav.ModeConnect, list)
+	m := New(theme.New("default", true), nav.ModeConnect, list)
 	for i := 0; i < 30; i++ {
 		choose(m, "down")
 	}

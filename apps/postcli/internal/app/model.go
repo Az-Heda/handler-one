@@ -68,6 +68,7 @@ type Model struct {
 	treeSig  string
 	keys     *keymap.Map
 	th       theme.Theme
+	lightBG  bool // the terminal has a light background
 	mouseOn  bool
 	now      func() time.Time
 	defaults engine.Defaults
@@ -190,9 +191,9 @@ type sendDoneMsg struct {
 // Init implements tea.Model.
 func (m *Model) Init() tea.Cmd {
 	if m.noWatch {
-		return nil
+		return tea.RequestBackgroundColor
 	}
-	return m.watch()
+	return tea.Batch(tea.RequestBackgroundColor, m.watch())
 }
 
 func (m *Model) watch() tea.Cmd {
@@ -205,6 +206,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.w, m.h = msg.Width, msg.Height
 		m.relayout()
+	case tea.BackgroundColorMsg:
+		m.lightBG = !msg.IsDark()
+		m.useTheme()
 	case tea.KeyPressMsg:
 		return m, m.onKey(msg)
 	case tea.PasteMsg:

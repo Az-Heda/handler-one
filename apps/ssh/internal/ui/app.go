@@ -88,16 +88,24 @@ type Model struct {
 
 // New creates the root model. It starts on the main menu.
 func New(st Store, sec Secrets, conn sshclient.Connector, s model.Settings) *Model {
-	th := theme.New(s.Theme)
+	th := theme.New(s.Theme, true)
 	return &Model{store: st, secrets: sec, connector: conn, theme: th, screen: menu.New(th)}
 }
 
 // Init implements tea.Model.
-func (m *Model) Init() tea.Cmd { return m.screen.Init() }
+func (m *Model) Init() tea.Cmd { return tea.Batch(tea.RequestBackgroundColor, m.screen.Init()) }
 
 // Update implements tea.Model.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case tea.BackgroundColorMsg:
+		m.theme = theme.New(m.theme.Name, msg.IsDark())
+		// The answer comes at the start, when the menu is open. Other screens get the
+		// theme when they open.
+		if _, ok := m.screen.(*menu.Model); ok {
+			return m, m.show(menu.New(m.theme))
+		}
+		return m, nil
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 	case tea.KeyPressMsg:
@@ -128,7 +136,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case deletedMsg:
 		return m.onDeleted(msg)
 	case nav.SaveThemeMsg:
-		m.theme = theme.New(msg.Name)
+		m.theme = theme.New(msg.Name, m.theme.Dark)
 		return m, m.saveTheme(m.theme.Name)
 	case themeSavedMsg:
 		if msg.err != nil {

@@ -1,11 +1,12 @@
 // Package theme defines the colors used by the UI.
-// Phase 3 adds theme files and more built-in themes.
 package theme
 
 import (
 	"image/color"
 
 	"charm.land/lipgloss/v2"
+
+	shared "handler-one/shared/theme"
 )
 
 // Theme is a set of color tokens.
@@ -35,30 +36,43 @@ type Theme struct {
 	Tag     color.Color
 }
 
-// Dark returns the default theme.
+// Dark returns the default theme for a dark background.
 func Dark() Theme {
-	return Theme{
-		Name:        "dark",
-		BorderFocus: lipgloss.Color("#7aa2f7"),
-		Border:      lipgloss.Color("#565f89"),
-		Title:       lipgloss.Color("#c0caf5"),
-		Text:        lipgloss.Color("#a9b1d6"),
-		Muted:       lipgloss.Color("#737aa2"),
-		StatusBG:    lipgloss.Color("#292e42"),
-		StatusFG:    lipgloss.Color("#c0caf5"),
-		HelpKey:     lipgloss.Color("#e0af68"),
-		HelpBG:      lipgloss.Color("#1f2335"),
-		Warning:     lipgloss.Color("#f7768e"),
-		Accent:      lipgloss.Color("#7dcfff"),
-		Good:        lipgloss.Color("#9ece6a"),
-		Bad:         lipgloss.Color("#f7768e"),
-		Info:        lipgloss.Color("#e0af68"),
-		SelBG:       lipgloss.Color("#3b4261"),
-		SelFG:       lipgloss.Color("#ffffff"),
-		JSONKey:     lipgloss.Color("#7aa2f7"),
-		JSONStr:     lipgloss.Color("#9ece6a"),
-		JSONNum:     lipgloss.Color("#ff9e64"),
-		JSONLit:     lipgloss.Color("#bb9af7"),
-		Tag:         lipgloss.Color("#7dcfff"),
+	t, _ := Builtin(shared.Default, true)
+	return t
+}
+
+// Builtin returns a theme of the shared set for a dark or a light background. Normal text
+// keeps the color of the terminal.
+func Builtin(name string, dark bool) (Theme, bool) {
+	p, ok := shared.Get(name, dark)
+	if !ok {
+		return Theme{}, false
 	}
+	c := lipgloss.Color
+	none := lipgloss.NoColor{}
+	return Theme{
+		Name:        name,
+		BorderFocus: c(p.Blue),
+		Border:      c(p.Border),
+		Title:       none,
+		Text:        none,
+		Muted:       c(p.Muted),
+		StatusBG:    c(p.BG1),
+		StatusFG:    none,
+		HelpKey:     c(p.Yellow),
+		HelpBG:      none,
+		Warning:     c(p.Red),
+		Accent:      c(p.Cyan),
+		Good:        c(p.Green),
+		Bad:         c(p.Red),
+		Info:        c(p.Yellow),
+		SelBG:       c(p.BG1),
+		SelFG:       none,
+		JSONKey:     c(p.Blue),
+		JSONStr:     c(p.Green),
+		JSONNum:     c(p.Orange),
+		JSONLit:     c(p.Magenta),
+		Tag:         c(p.Cyan),
+	}, true
 }

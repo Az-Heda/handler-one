@@ -31,12 +31,11 @@ func newAppStore(st *store.Store, dir string) (appStore, error) {
 	return appStore{Store: st, path: path}, err
 }
 
-// LoadSettings reads the configuration file. Without a file, it returns the settings of the
-// database, where earlier versions saved them.
+// LoadSettings reads the configuration file. Without a file, it returns the default settings.
 func (s appStore) LoadSettings() (model.Settings, error) {
 	data, err := os.ReadFile(s.path)
 	if errors.Is(err, os.ErrNotExist) {
-		return s.Store.LoadSettings()
+		return model.DefaultSettings(), nil
 	}
 	settings := model.DefaultSettings()
 	if err != nil {

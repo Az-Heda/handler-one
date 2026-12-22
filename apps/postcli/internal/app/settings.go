@@ -48,7 +48,7 @@ func BuildRuntime(cfg config.Config, userFile string) (*Runtime, error) {
 	}
 	rt.Keys = keys
 
-	th, err := theme.Load(cfg.UI.Theme, rt.ThemeDir)
+	th, err := theme.Load(cfg.UI.Theme, rt.ThemeDir, true)
 	if err != nil {
 		problems = append(problems, "ui.theme: "+err.Error())
 	}
@@ -106,9 +106,12 @@ func (m *Model) applyRuntime(rt *Runtime, prev *config.Config) {
 	}
 	m.cfg = c
 	m.keys = rt.Keys
-	m.th = rt.Theme
+	m.th = rt.Theme // built for a dark background
 	m.defaults = rt.Defaults
 	m.themeDir = rt.ThemeDir
+	if m.lightBG {
+		m.useTheme()
+	}
 	m.mouseOn = c.UI.Mouse
 	m.wheelStep = c.Mouse.ScrollSpeed
 	m.clicks.Threshold = time.Duration(c.Mouse.DoubleClickMS) * time.Millisecond
@@ -131,6 +134,13 @@ func (m *Model) applyRuntime(rt *Runtime, prev *config.Config) {
 	m.ensureFocus()
 	for _, d := range m.docs {
 		d.buildViewers(m.viewOpts())
+	}
+}
+
+// useTheme builds the theme again for the background of the terminal. On an error, the old theme stays.
+func (m *Model) useTheme() {
+	if th, err := theme.Load(m.cfg.UI.Theme, m.themeDir, !m.lightBG); err == nil {
+		m.th = th
 	}
 }
 

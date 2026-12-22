@@ -165,7 +165,7 @@ postcli config path
 
 You can also edit settings in the app (`ctrl+,`). The JSON Schema is `internal/config/schema.json` (`postcli config schema`).
 
-Built-in themes: dark, light, high-contrast, solarized, dracula, nord. You can add your own themes as YAML files. Key presets: default, vim, emacs.
+Built-in themes: default, nord, dracula, gruvbox, solarized, tokyonight, catppuccin, rosepine, everforest, kanagawa, onedark, blossom-pink, pollen-gold, spring-sky. You can add your own themes as YAML files. Key presets: default, vim, emacs.
 
 ## Collections
 

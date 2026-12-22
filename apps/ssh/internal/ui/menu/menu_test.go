@@ -33,7 +33,7 @@ func TestSelectItems(t *testing.T) {
 		{"quit wraps up", []string{"up", "enter"}, nav.QuitMsg{}},
 	}
 	for _, tt := range tests {
-		m := New(theme.New("indigo"))
+		m := New(theme.New("default", true))
 		if got := send(m, tt.keys...); got != tt.want {
 			t.Errorf("%s: got %#v, want %#v", tt.name, got, tt.want)
 		}
@@ -41,14 +41,14 @@ func TestSelectItems(t *testing.T) {
 }
 
 func TestQuitKey(t *testing.T) {
-	m := New(theme.New("indigo"))
+	m := New(theme.New("default", true))
 	if got := send(m, "q"); got != (nav.QuitMsg{}) {
 		t.Errorf("got %#v", got)
 	}
 }
 
 func TestViewListsAllItems(t *testing.T) {
-	v := New(theme.New("indigo")).View()
+	v := New(theme.New("default", true)).View()
 	for _, it := range items {
 		if !strings.Contains(v, it.label) {
 			t.Errorf("view does not show %q", it.label)

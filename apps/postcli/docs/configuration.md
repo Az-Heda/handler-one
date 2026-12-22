@@ -108,7 +108,7 @@ Environment variables: a list is a text with commas (`a.com,b.com`). A map is a 
 | `ui.sidebar.position` | left \| right | `left` | `POSTCLI_UI_SIDEBAR_POSITION` | Side of the sidebar. |
 | `ui.sidebar.visible` | boolean | `true` | `POSTCLI_UI_SIDEBAR_VISIBLE` | Show the sidebar. |
 | `ui.sidebar.width` | integer | `30` | `POSTCLI_UI_SIDEBAR_WIDTH` | Width of the sidebar in columns. |
-| `ui.theme` | string | `dark` | `POSTCLI_UI_THEME` | Theme name. Built-in: dark, light, high-contrast, solarized, dracula, nord, tokyo-night. A file named <theme>.yaml in the theme folder has priority. |
+| `ui.theme` | string | `default` | `POSTCLI_UI_THEME` | Theme name. Built-in: default, nord, dracula, gruvbox, solarized, tokyonight, catppuccin, rosepine, everforest, kanagawa, onedark, blossom-pink, pollen-gold, spring-sky. A file named <theme>.yaml in the theme folder has priority. |
 | `ui.theme_dir` | string | `(empty)` | `POSTCLI_UI_THEME_DIR` | Folder with user themes. Empty means the themes folder next to the user config file. |
 | `ui.watch_interval_ms` | integer | `1500` | `POSTCLI_UI_WATCH_INTERVAL_MS` | Milliseconds between two checks for changed files (collections and configuration). |
 | `ui.zen` | boolean | `false` | `POSTCLI_UI_ZEN` | Zen mode: hide the sidebar, the status bar and the help bar. |

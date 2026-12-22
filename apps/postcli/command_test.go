@@ -97,20 +97,20 @@ func TestSetFlagAndProfile(t *testing.T) {
 	dir := t.TempDir()
 	file := filepath.Join(dir, "config.yaml")
 	t.Chdir(dir)
-	if err := os.WriteFile(file, []byte("profiles:\n  work:\n    ui:\n      theme: light\n"), 0o644); err != nil {
+	if err := os.WriteFile(file, []byte("profiles:\n  work:\n    ui:\n      theme: dracula\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	s, err := execute("--config", file, "--profile", "work", "--set", "ui.layout=vertical", "--no-mouse", "config", "list")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, part := range []string{"ui.theme = light    (profile)", "ui.layout = vertical    (flag)", "ui.mouse = false    (flag)"} {
+	for _, part := range []string{"ui.theme = dracula    (profile)", "ui.layout = vertical    (flag)", "ui.mouse = false    (flag)"} {
 		if !strings.Contains(s, part) {
 			t.Errorf("list lacks %q", part)
 		}
 	}
 	// A flag after the command name works too.
-	if out, err := execute("--config", file, "config", "get", "--profile", "work", "ui.theme"); err != nil || strings.TrimSpace(out) != "light" {
+	if out, err := execute("--config", file, "config", "get", "--profile", "work", "ui.theme"); err != nil || strings.TrimSpace(out) != "dracula" {
 		t.Errorf("flag after the command: %q %v", out, err)
 	}
 	// A bad key=value flag.

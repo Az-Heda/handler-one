@@ -1,6 +1,7 @@
 package app
 
 import (
+	"handler-one/apps/postcli/internal/ui/theme"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -151,9 +152,9 @@ func TestKeyOverridesAndPresets(t *testing.T) {
 }
 
 func TestLiveReloadAndErrors(t *testing.T) {
-	h := newCfgHarness(t, "ui:\n  theme: dark\n", nil)
+	h := newCfgHarness(t, "ui:\n  theme: default\n", nil)
 	h.open("API", "health")
-	if h.m.th.Name != "dark" || !h.m.mouseOn {
+	if h.m.th.Name != "default" || !h.m.mouseOn {
 		t.Fatal("start values")
 	}
 	h.writeConfig("ui:\n  theme: nord\n  mouse: false\n  sidebar:\n    width: 40\nmouse:\n  scroll_speed: 7\n")
@@ -197,7 +198,7 @@ func TestLiveReloadAndErrors(t *testing.T) {
 }
 
 func TestSettingsScreenKeyboard(t *testing.T) {
-	h := newCfgHarness(t, "# my settings\nui:\n  theme: dark\n", nil)
+	h := newCfgHarness(t, "# my settings\nui:\n  theme: default\n", nil)
 	h.open("API", "health")
 	h.key("ctrl+,")
 	h.mustContain("Settings", "General", "Interface", "Request", "Network", "Editor", "Response", "History", "Mouse", "Headers", "Keys")
@@ -564,23 +565,23 @@ func TestSettingsThemeChoice(t *testing.T) {
 	for page.form.Selected() < idx {
 		h.key("down")
 	}
-	h.mustContain("‹ dark ›")
-	// Right goes through the built-in themes in order: dark, light, high-contrast, solarized, dracula, nord, tokyo-night.
-	for i := 0; i < 6; i++ {
+	h.mustContain("‹ default ›")
+	// Right goes through the built-in themes in order.
+	for range theme.BuiltinNames()[1:] {
 		h.key("right")
 	}
-	h.mustContain("‹ tokyo-night ›")
+	h.mustContain("‹ spring-sky ›")
 	h.key("right")
 	h.mustContain("‹ mine ›") // a user theme
 	h.key("left")
 	h.key("esc")
-	if h.m.th.Name != "tokyo-night" {
+	if h.m.th.Name != "spring-sky" {
 		t.Errorf("theme = %s", h.m.th.Name)
 	}
 	// Mouse: a click on the field changes the theme.
 	h.key("ctrl+,")
 	h.clickOverlay("Interface")
-	h.clickOverlay("‹ tokyo-night ›")
+	h.clickOverlay("‹ spring-sky ›")
 	h.mustContain("‹ mine ›")
 }
 

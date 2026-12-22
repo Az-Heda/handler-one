@@ -4,13 +4,16 @@ import (
 	"image/color"
 
 	"charm.land/lipgloss/v2"
+
+	shared "handler-one/shared/theme"
 )
 
-// Theme is a set of Lip Gloss styles built from one accent color.
+// Theme is a set of Lip Gloss styles built from one shared theme.
 // Lip Gloss downgrades colors on terminals with limited color support.
 type Theme struct {
-	Name   string      // Palette name. Example: "indigo".
-	Accent color.Color // The 500 shade of the palette color.
+	Name   string      // Theme name. Example: "nord".
+	Dark   bool        // The styles are for a dark background.
+	Accent color.Color // The blue of the theme.
 
 	Title    lipgloss.Style // Screen titles.
 	Selected lipgloss.Style // Selected list item.
@@ -23,17 +26,17 @@ type Theme struct {
 	Success  lipgloss.Style // Status messages.
 }
 
-// New builds a Theme from a palette color name. An unknown name gives the
-// default theme.
-func New(name string) Theme {
+// New builds a Theme for a dark or a light background. An unknown name gives the default theme.
+func New(name string, dark bool) Theme {
 	name = Normalize(name)
-	hex, _ := Hex(name)
-	accent := lipgloss.Color(hex)
-	text := lipgloss.Color(hexText)
-	muted := lipgloss.Color(hexMuted)
+	p, _ := shared.Get(name, dark)
+	accent := lipgloss.Color(p.Blue)
+	text := lipgloss.NoColor{} // the color of the terminal
+	muted := lipgloss.Color(p.Muted)
 
 	return Theme{
 		Name:     name,
+		Dark:     dark,
 		Accent:   accent,
 		Title:    lipgloss.NewStyle().Bold(true).Foreground(accent),
 		Selected: lipgloss.NewStyle().Bold(true).Foreground(accent),
@@ -45,7 +48,7 @@ func New(name string) Theme {
 			Border(lipgloss.RoundedBorder()).
 			BorderForeground(accent).
 			Padding(1, 2),
-		Error:   lipgloss.NewStyle().Foreground(lipgloss.Color(hexError)),
-		Success: lipgloss.NewStyle().Foreground(lipgloss.Color(hexSuccess)),
+		Error:   lipgloss.NewStyle().Foreground(lipgloss.Color(p.Red)),
+		Success: lipgloss.NewStyle().Foreground(lipgloss.Color(p.Green)),
 	}
 }

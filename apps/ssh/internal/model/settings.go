@@ -1,11 +1,11 @@
 package model
 
-// DefaultTheme is the name of the default Tailwind color.
-const DefaultTheme = "indigo"
+// DefaultTheme is the name of the default theme.
+const DefaultTheme = "default"
 
 // Settings holds the application settings.
 type Settings struct {
-	Theme string // Name of a Tailwind color. Example: "indigo".
+	Theme string // Theme name. Example: "nord".
 }
 
 // DefaultSettings returns the settings used when nothing is saved.

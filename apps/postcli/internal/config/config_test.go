@@ -29,11 +29,11 @@ func TestDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := res.Config
-	if c.UI.Theme != "dark" || !c.UI.Mouse || c.UI.Sidebar.Width != 30 || c.Request.Timeout != "30s" ||
+	if c.UI.Theme != "default" || !c.UI.Mouse || c.UI.Sidebar.Width != 30 || c.Request.Timeout != "30s" ||
 		c.Mouse.DoubleClickMS != 400 || c.Editor.TabWidth != 4 || len(c.Network.NoProxy) != 2 || c.Response.MaxBodyMB != 50 {
 		t.Errorf("defaults = %+v", c)
 	}
-	if v, src, _ := res.Value("ui.theme"); v != "dark" || src != SourceDefault {
+	if v, src, _ := res.Value("ui.theme"); v != "default" || src != SourceDefault {
 		t.Errorf("value = %q from %q", v, src)
 	}
 }
@@ -80,13 +80,13 @@ func TestLayersPriority(t *testing.T) {
 
 func TestProfiles(t *testing.T) {
 	dir := t.TempDir()
-	user := write(t, dir, "c.yaml", "ui:\n  theme: nord\nprofiles:\n  work:\n    ui:\n      theme: light\n    network:\n      proxy: http://proxy:3128\n")
+	user := write(t, dir, "c.yaml", "ui:\n  theme: nord\nprofiles:\n  work:\n    ui:\n      theme: dracula\n    network:\n      proxy: http://proxy:3128\n")
 	res, err := Loader{UserFile: user, Profile: "work", Env: envOf(nil)}.Load()
-	if err != nil || res.Config.UI.Theme != "light" || res.Config.Network.Proxy != "http://proxy:3128" || res.Profile != "work" {
+	if err != nil || res.Config.UI.Theme != "dracula" || res.Config.Network.Proxy != "http://proxy:3128" || res.Profile != "work" {
 		t.Fatalf("flag profile: %+v %v", res.Config.UI, err)
 	}
 	res, err = Loader{UserFile: user, Env: envOf(map[string]string{"POSTCLI_PROFILE": "work"})}.Load()
-	if err != nil || res.Config.UI.Theme != "light" {
+	if err != nil || res.Config.UI.Theme != "dracula" {
 		t.Errorf("env profile: %v", err)
 	}
 	// The env variable has priority over the profile.

@@ -22,7 +22,7 @@ func (t Theme) HelpStyles() help.Styles {
 
 // InputStyles returns the styles of a text input.
 func (t Theme) InputStyles() textinput.Styles {
-	s := textinput.DefaultDarkStyles()
+	s := textinput.DefaultStyles(t.Dark)
 	s.Focused.Prompt = t.Focus
 	s.Focused.Text = t.Item
 	s.Focused.Placeholder = t.Muted

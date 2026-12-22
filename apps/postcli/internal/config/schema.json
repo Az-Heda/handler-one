@@ -40,7 +40,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "theme": { "type": "string", "default": "dark", "description": "Theme name. Built-in: dark, light, high-contrast, solarized, dracula, nord, tokyo-night. A file named <theme>.yaml in the theme folder has priority." },
+        "theme": { "type": "string", "default": "default", "description": "Theme name. Built-in: default, nord, dracula, gruvbox, solarized, tokyonight, catppuccin, rosepine, everforest, kanagawa, onedark, blossom-pink, pollen-gold, spring-sky. A file named <theme>.yaml in the theme folder has priority." },
         "theme_dir": { "type": "string", "default": "", "description": "Folder with user themes. Empty means the themes folder next to the user config file." },
         "color_profile": { "type": "string", "enum": ["auto", "truecolor", "256", "16", "ascii"], "default": "auto", "description": "Number of colors. auto detects the terminal." },
         "mouse": { "type": "boolean", "default": true, "description": "Enable the mouse." },

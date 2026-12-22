@@ -48,10 +48,10 @@ func TestSettings(t *testing.T) {
 			if got := loadTheme(t, s); got != model.DefaultTheme {
 				t.Errorf("first theme = %q", got)
 			}
-			if err := s.SaveSettings(model.Settings{Theme: "rose"}); err != nil {
+			if err := s.SaveSettings(model.Settings{Theme: "dracula"}); err != nil {
 				t.Fatal(err)
 			}
-			if got := loadTheme(t, s); got != "rose" {
+			if got := loadTheme(t, s); got != "dracula" {
 				t.Errorf("saved theme = %q", got)
 			}
 			want := name
@@ -65,19 +65,8 @@ func TestSettings(t *testing.T) {
 	}
 }
 
-func TestThemeFromDatabase(t *testing.T) {
-	dir := t.TempDir()
-	s := open(t, dir)
-	if err := s.Store.SaveSettings(model.Settings{Theme: "teal"}); err != nil {
-		t.Fatal(err)
-	}
-	if got := loadTheme(t, s); got != "teal" {
-		t.Errorf("theme without a file = %q", got)
-	}
-}
-
 func TestBadSettingsFile(t *testing.T) {
-	for _, text := range []string{"theme: nope\n", "them: rose\n"} {
+	for _, text := range []string{"theme: nope\n", "them: nord\n"} {
 		dir := t.TempDir()
 		if err := os.WriteFile(filepath.Join(dir, "config.yaml"), []byte(text), 0o600); err != nil {
 			t.Fatal(err)

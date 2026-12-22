@@ -177,9 +177,9 @@ func newFile(path string) []byte {
 	case ".json":
 		return []byte("{}\n")
 	case ".toml":
-		return []byte(newFileHeader + "#\n# [ui]\n# theme = \"dark\"\n# layout = \"horizontal\"\n")
+		return []byte(newFileHeader + "#\n# [ui]\n# theme = \"nord\"\n# layout = \"horizontal\"\n")
 	}
-	return []byte(newFileHeader + "# yaml-language-server: $schema=schema.json\n#\n# ui:\n#   theme: dark\n#   layout: horizontal\n")
+	return []byte(newFileHeader + "# yaml-language-server: $schema=schema.json\n#\n# ui:\n#   theme: nord\n#   layout: horizontal\n")
 }
 
 func configEdit(out io.Writer, l config.Loader) error {

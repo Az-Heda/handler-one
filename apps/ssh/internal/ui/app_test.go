@@ -198,8 +198,8 @@ func TestNavigation(t *testing.T) {
 func TestThemeIsAppliedAndSaved(t *testing.T) {
 	f := &fakeStore{}
 	m := newApp(f)
-	do(t, m, nav.SaveThemeMsg{Name: "rose"})
-	if m.theme.Name != "rose" || f.theme != "rose" {
+	do(t, m, nav.SaveThemeMsg{Name: "dracula"})
+	if m.theme.Name != "dracula" || f.theme != "dracula" {
 		t.Errorf("app theme %q, saved %q", m.theme.Name, f.theme)
 	}
 }

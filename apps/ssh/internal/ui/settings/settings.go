@@ -23,8 +23,8 @@ func (k keyMap) ShortHelp() []key.Binding { return []key.Binding{k.Up, k.Down, k
 func (k keyMap) FullHelp() [][]key.Binding { return [][]key.Binding{k.ShortHelp()} }
 
 var keys = keyMap{
-	Up:   key.NewBinding(key.WithKeys("up", "k"), key.WithHelp("↑/k", "previous color")),
-	Down: key.NewBinding(key.WithKeys("down", "j"), key.WithHelp("↓/j", "next color")),
+	Up:   key.NewBinding(key.WithKeys("up", "k"), key.WithHelp("↑/k", "previous theme")),
+	Down: key.NewBinding(key.WithKeys("down", "j"), key.WithHelp("↓/j", "next theme")),
 	Back: key.NewBinding(key.WithKeys("esc", "q"), key.WithHelp("esc", "back")),
 }
 
@@ -88,11 +88,11 @@ func (m *Model) handleKey(press tea.KeyPressMsg) tea.Cmd {
 	return nil
 }
 
-// choose selects a color, shows it at once and asks the root model to save it.
+// choose selects a theme, shows it at once and asks the root model to save it.
 func (m *Model) choose(i int) tea.Cmd {
 	m.cursor = i
 	m.scroll()
-	m.apply(theme.New(m.names[i]))
+	m.apply(theme.New(m.names[i], m.theme.Dark))
 	return nav.Send(nav.SaveThemeMsg{Name: m.names[i]})
 }
 
@@ -109,7 +109,7 @@ func (m *Model) View() string {
 	var b strings.Builder
 	b.WriteString(m.theme.Title.Render("Settings"))
 	b.WriteString("\n\n")
-	b.WriteString(m.theme.Label.Render("Theme color"))
+	b.WriteString(m.theme.Label.Render("Theme"))
 	b.WriteString("\n")
 	end := min(len(m.names), m.offset+m.visibleRows())
 	for i := m.offset; i < end; i++ {
@@ -128,9 +128,9 @@ func (m *Model) View() string {
 }
 
 func (m *Model) row(i int) string {
-	th := theme.New(m.names[i])
+	th := theme.New(m.names[i], m.theme.Dark)
 	swatch := lipglossSwatch(th)
-	name := theme.DisplayName(m.names[i])
+	name := m.names[i]
 	if i == m.cursor {
 		return m.theme.Selected.Render("> ") + swatch + " " + m.theme.Selected.Render(name)
 	}

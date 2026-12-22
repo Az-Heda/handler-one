@@ -38,6 +38,13 @@ save in the format of that file, and make `config.yaml` if there is none. The sa
 the postcli project folder `.postcli/`. postcli keeps the comments of YAML files. Other saves
 remove comments. postcli themes and workspace files stay YAML.
 
+## Themes
+
+All applications use the themes of `shared/theme`: `default`, `nord`, `dracula`, `gruvbox`,
+`solarized`, `tokyonight`, `catppuccin`, `rosepine`, `everforest`, `kanagawa`, `onedark`,
+`blossom-pink`, `pollen-gold` and `spring-sky`. Each theme has colors for light and dark
+terminals. Each application still has its own theme setting.
+
 ## Applications
 
 | Command | Description | Code |

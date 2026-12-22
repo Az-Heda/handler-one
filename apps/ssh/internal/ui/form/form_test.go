@@ -10,7 +10,7 @@ import (
 	"handler-one/apps/ssh/internal/ui/uitest"
 )
 
-func newForm(c *model.Connection) *Model { return New(theme.New("indigo"), c) }
+func newForm(c *model.Connection) *Model { return New(theme.New("default", true), c) }
 
 func press(m *Model, keys ...string) any {
 	var last any

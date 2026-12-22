@@ -15,7 +15,7 @@ func press(m *Model, k string) any {
 }
 
 func newModel() *Model {
-	return New(theme.New("indigo"), model.Connection{ID: 7, Name: "web"})
+	return New(theme.New("default", true), model.Connection{ID: 7, Name: "web"})
 }
 
 func TestDefaultIsNo(t *testing.T) {
