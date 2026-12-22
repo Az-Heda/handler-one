@@ -29,6 +29,7 @@ With `make`, this is `bin/config/`. Git ignores it.
 |-------------|-------|
 | gitlane | `config.json` |
 | postcli | `config.yaml`, `themes/`, `workspace/` |
+| ssh | `.sqlite3`, `.secrets` (only without an OS keyring) |
 
 The folder of the executable must be writable.
 
@@ -39,7 +40,8 @@ The folder of the executable must be writable.
 | `handler-one gitlane [options] [path]` | Terminal Git client. | `apps/gitlane/` |
 | `handler-one postcli [flags]` | Terminal API client. | `apps/postcli/` |
 | `handler-one postcli config <command>` | postcli settings. | `apps/postcli/` |
+| `handler-one ssh` | SSH connection manager. | `apps/ssh/` |
 
-The documents in `apps/gitlane/` and `apps/postcli/` come from the standalone projects. Their build commands and paths are not updated.
+The documents in `apps/gitlane/`, `apps/postcli/` and `apps/ssh/` come from the standalone projects. Their build commands and paths are not updated.
 
 To set the version that `gitlane --version` and `postcli --version` print, use `make build VERSION=v1.2.3`.
