@@ -23,6 +23,16 @@ make check    # build, vet, format check and tests
 Other targets: `test`, `vet`, `fmt`, `bench`, `clean`. To set the version that
 `gitlane --version` and `postcli --version` print, use `make build VERSION=v1.2.3`.
 
+## Release
+
+Push a tag such as `v1.0.0` that points to a commit of `main`. GitHub Actions runs the checks
+and creates a release with builds for Linux and Windows (amd64).
+
+```
+git tag v1.0.0
+git push origin v1.0.0
+```
+
 ## Layout
 
 | Path | Content |
