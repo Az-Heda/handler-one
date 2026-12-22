@@ -121,6 +121,9 @@ func (a *App) onGlobalKey(k string) (tea.Cmd, bool) {
 		return a.openProjects(), true
 	case a.keys.Layouts.Matches(k):
 		return a.openLayouts(), true
+	case a.keys.CommandLine.Matches(k):
+		a.openCommandLine()
+		return nil, true
 	case a.keys.Palette.Matches(k):
 		a.openPalette()
 		return nil, true

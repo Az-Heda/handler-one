@@ -458,6 +458,15 @@ func (a *App) onKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	if a.modal != nil {
 		return a.onModalKey(msg)
 	}
+	if cmd, ok := a.commandOnlyKey(k); ok {
+		return a, cmd
+	}
+	return a.handleKey(msg)
+}
+
+// handleKey runs the function of a key when no dialog is open.
+func (a *App) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	k := msg.String()
 	if a.screen != nil {
 		return a.onScreenKey(msg)
 	}
@@ -673,16 +682,12 @@ func (a *App) View() tea.View {
 	case l.tooSmall:
 		s = a.theme.Error.Render("Terminal too small") + "\n" +
 			a.theme.Muted.Render(fmt.Sprintf("Minimum size: %dx%d", minWidth, minHeight))
+	case a.modal != nil && a.modal.kind == modalCommand:
+		s = a.viewCommandLine(a.viewBase(l))
 	case a.modal != nil:
 		s = a.viewModal(l)
-	case a.screen != nil:
-		s = a.viewScreen()
-	case a.showHelp:
-		s = a.viewFrame(a.helpLines(), l)
-	case a.mode == modeChanges:
-		s = a.viewWork(a.workLay())
 	default:
-		s = a.viewMain(l)
+		s = a.viewBase(l)
 	}
 	v := tea.NewView(s)
 	v.AltScreen = true
@@ -690,6 +695,20 @@ func (a *App) View() tea.View {
 		v.MouseMode = tea.MouseModeCellMotion
 	}
 	return v
+}
+
+// viewBase renders the view without a dialog.
+func (a *App) viewBase(l layout) string {
+	switch {
+	case a.screen != nil:
+		return a.viewScreen()
+	case a.showHelp:
+		return a.viewFrame(a.helpLines(), l)
+	case a.mode == modeChanges:
+		return a.viewWork(a.workLay())
+	default:
+		return a.viewMain(l)
+	}
 }
 
 func (a *App) viewFrame(body []string, l layout) string {

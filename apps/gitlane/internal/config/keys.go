@@ -95,6 +95,7 @@ type KeyMap struct {
 	Continue        Binding
 	Skip            Binding
 	Palette         Binding
+	CommandLine     Binding
 	Settings        Binding
 	Projects        Binding
 	Layouts         Binding
@@ -187,6 +188,7 @@ func DefaultKeys() KeyMap {
 		Projects:        Binding{Keys: []string{"ctrl+o"}, Key: "ctrl+o", Help: "projects: add and switch repositories", Short: "projects"},
 		Layouts:         Binding{Keys: []string{"ctrl+y"}, Key: "ctrl+y", Help: "layouts: save and load named layouts", Short: "layouts"},
 		Palette:         Binding{Keys: []string{"ctrl+p"}, Key: "ctrl+p", Help: "command palette", Short: "commands"},
+		CommandLine:     Binding{Keys: []string{":"}, Key: ":", Help: "command line: type a command at the bottom", Short: "command"},
 
 		TodoPick:   Binding{Keys: []string{"p"}, Key: "p", Help: "rebase editor: pick", Screen: true},
 		TodoSquash: Binding{Keys: []string{"s"}, Key: "s", Help: "rebase editor: squash into the previous commit", Screen: true},
@@ -228,7 +230,7 @@ type HelpGroup struct {
 func (k KeyMap) HelpGroups() []HelpGroup {
 	return []HelpGroup{
 		{"Navigation", []Binding{k.NextPane, k.PrevPane, k.Up, k.Down, k.PageUp, k.PageDown, k.Top, k.Bottom,
-			k.Left, k.Right, k.Enter, k.Esc, k.Refresh, k.Mode, k.Projects, k.Layouts, k.Settings, k.Palette, k.Help, k.Quit}},
+			k.Left, k.Right, k.Enter, k.Esc, k.Refresh, k.Mode, k.Projects, k.Layouts, k.Settings, k.Palette, k.CommandLine, k.Help, k.Quit}},
 		{"Changes view", []Binding{k.Stage, k.StageAll, k.UnstageAll, k.Discard, k.Commit, k.Amend, k.Stash, k.Apply, k.Pop,
 			k.NextHunk, k.PrevHunk, k.StageHunk, k.StageLines}},
 		{"Branches, tags and commits (history view)", []Binding{k.Checkout, k.NewBranch, k.Rename, k.Delete, k.Merge,
@@ -255,7 +257,7 @@ func (k KeyMap) FullHelp() []Binding {
 func (k KeyMap) PaletteItems() []Binding {
 	skip := map[string]bool{}
 	for _, b := range []Binding{k.Up, k.Down, k.Left, k.Right, k.PageUp, k.PageDown, k.Top, k.Bottom, k.Esc, k.Enter,
-		k.NextPane, k.PrevPane, k.Palette} {
+		k.NextPane, k.PrevPane, k.Palette, k.CommandLine} {
 		skip[b.Help] = true
 	}
 	var out []Binding

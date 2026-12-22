@@ -6,6 +6,8 @@ import (
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
+
+	"handler-one/apps/gitlane/internal/config"
 )
 
 // keyMsg builds the key press for a key name such as "ctrl+f", "shift+tab" or "G".
@@ -100,20 +102,11 @@ func (a *App) onPaletteKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "pgdown":
 		m.cursor.move(rows, len(m.shown), rows)
 	case "enter":
-		a.modal = nil
 		if len(m.shown) == 0 {
+			a.modal = nil
 			return a, nil
 		}
-		b := m.shown[min(m.cursor.cursor, len(m.shown)-1)]
-		if i, ok := customIndex(b); ok {
-			return a, a.runCustom(i)
-		}
-		km, ok := keyMsg(b.Keys[0])
-		if !ok {
-			a.status = "Cannot send the key " + b.Keys[0]
-			return a, nil
-		}
-		return a.onKey(km)
+		return a.runItem(m.shown[min(m.cursor.cursor, len(m.shown)-1)])
 	default:
 		var cmd tea.Cmd
 		m.input, cmd = m.input.Update(msg)
@@ -121,6 +114,20 @@ func (a *App) onPaletteKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return a, cmd
 	}
 	return a, nil
+}
+
+// runItem closes the dialog and runs a command of the palette or of the command line.
+func (a *App) runItem(b config.Binding) (tea.Model, tea.Cmd) {
+	a.modal = nil
+	if i, ok := customIndex(b); ok {
+		return a, a.runCustom(i)
+	}
+	km, ok := keyMsg(b.Keys[0])
+	if !ok {
+		a.status = "Cannot send the key " + b.Keys[0]
+		return a, nil
+	}
+	return a.handleKey(km) // also in command mode, where onKey blocks the key
 }
 
 func (a *App) paletteLines(w, h int) []string {

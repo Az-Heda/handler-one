@@ -24,7 +24,8 @@ const (
 	modalProgress
 	modalChoice
 	modalPalette
-	modalEdit // free text with a text area: title, initial text, submit
+	modalEdit    // free text with a text area: title, initial text, submit
+	modalCommand // the command line at the bottom
 )
 
 // modal is a dialog above the main view.
@@ -141,6 +142,8 @@ func (a *App) onModalKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		a.modal = nil
 	case modalPalette:
 		return a.onPaletteKey(msg)
+	case modalCommand:
+		return a.onCommandKey(msg)
 	case modalChoice:
 		a.modal = nil
 		for _, c := range m.choices {
@@ -235,7 +238,7 @@ func (a *App) updateModal(msg tea.Msg) tea.Cmd {
 	switch m.kind {
 	case modalCommit, modalEdit:
 		m.area, cmd = m.area.Update(msg)
-	case modalInput, modalPalette:
+	case modalInput, modalPalette, modalCommand:
 		m.input, cmd = m.input.Update(msg)
 	}
 	return cmd

@@ -38,6 +38,15 @@ save in the format of that file, and make `config.yaml` if there is none. The sa
 the postcli project folder `.postcli/`. postcli keeps the comments of YAML files. Other saves
 remove comments. postcli themes and workspace files stay YAML.
 
+## gitlane command line
+
+Press `:` in the history or changes view. Type a command name (`new_branch`), words of its
+description (`branch`) or its key (`b`), choose with the arrow keys and press `enter`.
+
+With `command_only` (Settings, "Command mode") the action keys of these two views are off. Only
+the movement keys, `tab`, `enter`, `esc`, `ctrl+c` and `:` work. Dialogs and full-screen views
+keep their keys.
+
 ## Common file
 
 `config/common.yaml` (or `.json`, `.toml`) holds settings for all applications:

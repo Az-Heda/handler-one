@@ -74,6 +74,7 @@ func settingItems() []setting {
 		choiceSetting("Behavior", "Key map preset (default, vim)", config.KeyPresets, func(c *config.Config) *string { return &c.KeyMap }),
 		choiceSetting("Colors", "Theme preset", config.ThemePresets, func(c *config.Config) *string { return &c.Theme }),
 		choiceSetting("Behavior", "Project order (name, added, recent)", config.ProjectSorts, func(c *config.Config) *string { return &c.ProjectSort }),
+		boolSetting("Behavior", "Command mode (only : and movement keys)", func(c *config.Config) *bool { return &c.CommandOnly }),
 		boolSetting("Behavior", "Mouse (click and wheel)", func(c *config.Config) *bool { return &c.Mouse }),
 		{section: "Behavior", label: "Pull mode (ff-only, merge, rebase)", kind: setChoice,
 			value: func(c config.Config) string { return c.Git.PullMode },

@@ -126,6 +126,9 @@ type Config struct {
 	Git    Git                   `json:"git"`
 	// Theme is a color preset (see ThemePresets). Colors changes single colors of the preset.
 	Theme string `json:"theme"`
+	// CommandOnly turns off the action keys of the history and changes views: only movement
+	// keys and the command line work.
+	CommandOnly bool `json:"command_only"`
 	// KeyMap is a key preset (see KeyPresets). Keys changes single bindings of the preset.
 	KeyMap    string            `json:"keymap"`
 	StatusBar StatusBar         `json:"status_bar"`
@@ -373,6 +376,17 @@ func KeyNames() []string {
 	}
 	sort.Strings(names)
 	return names
+}
+
+// Name returns the name of a binding, for example "new_branch". It is empty for a binding
+// that is not in the key map.
+func (k KeyMap) Name(b Binding) string {
+	for name, other := range bindingFields(&k) {
+		if other.Help == b.Help {
+			return name
+		}
+	}
+	return ""
 }
 
 // ApplyKeys replaces the keys of the named bindings. It rejects unknown names and keys that two

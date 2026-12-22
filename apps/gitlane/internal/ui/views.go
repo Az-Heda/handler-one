@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"handler-one/apps/gitlane/internal/config"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -74,6 +75,9 @@ func (a *App) statusBar() string {
 	bindings := a.keys.ShortHelp()
 	if a.mode == modeChanges {
 		bindings = a.keys.WorkHelp()
+	}
+	if a.cfg.CommandOnly {
+		bindings = []config.Binding{a.keys.CommandLine, a.keys.Down, a.keys.Up, a.keys.NextPane}
 	}
 	for _, b := range bindings {
 		parts = append(parts, b.Key+" "+b.Label())
