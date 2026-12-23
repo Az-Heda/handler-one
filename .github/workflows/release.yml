@@ -43,10 +43,10 @@ jobs:
             cp README.md "$name/"
             if [ "$os" = windows ]; then
               GOOS=$os go vet ./...
-              GOOS=$os make build VERSION="$GITHUB_REF_NAME" BIN="$name/handler-one.exe"
+              GOOS=$os make build VERSION="$GITHUB_REF_NAME" OUT="$name"
               zip -qr "dist/$name.zip" "$name"
             else
-              GOOS=$os make build VERSION="$GITHUB_REF_NAME" BIN="$name/handler-one"
+              GOOS=$os make build VERSION="$GITHUB_REF_NAME" OUT="$name"
               tar -czf "dist/$name.tar.gz" "$name"
             fi
           done

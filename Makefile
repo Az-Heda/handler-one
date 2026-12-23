@@ -1,8 +1,7 @@
 # Build and check handler-one.
-BIN := bin/handler-one
-ifeq ($(OS),Windows_NT)
-	BIN := bin/handler-one.exe
-endif
+# Folder of the executables: the all-in-one and one for each application.
+OUT ?= bin
+APPS := gitlane postcli sshman
 
 # Optional: make build VERSION=v1.2.3
 VERSION ?=
@@ -13,7 +12,7 @@ LDFLAGS := $(if $(VERSION),-X handler-one/apps/gitlane.version=$(VERSION) -X han
 all: build
 
 build:
-	go build -ldflags "$(LDFLAGS)" -o $(BIN) .
+	go build -ldflags "$(LDFLAGS)" -o $(OUT)/ . $(APPS:%=./standalone/%)
 
 vet:
 	go vet ./...
@@ -32,4 +31,4 @@ bench:
 
 clean:
 	go clean
-	-$(RM) bin/handler-one bin/handler-one.exe
+	-$(RM) $(foreach n,handler-one $(APPS),$(OUT)/$(n) $(OUT)/$(n).exe)

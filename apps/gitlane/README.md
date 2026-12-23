@@ -4,7 +4,7 @@ A terminal Git client inspired by GitKraken. It shows the commit graph, branches
 
 > **Status:** Phases 0 to 6 are done. See [the roadmap](../../.claude/apps/gitlane-roadmap.md).
 >
-> gitlane is part of [handler-one](../../README.md). Start it with `handler-one gitlane`.
+> gitlane is part of [handler-one](../../README.md). Start it with `handler-one gitlane` or the standalone executable `gitlane`.
 
 ## Goals
 

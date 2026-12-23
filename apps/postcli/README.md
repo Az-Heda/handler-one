@@ -4,7 +4,7 @@ A terminal API client, like Postman. Written in Go with [Bubble Tea](https://git
 
 > **Status:** early development. The interface, sending requests, collections, environments, variables, tabs, search and configuration are done. Scripts, the command palette, the runner, history, import and other protocols are not done yet. See [the roadmap](../../.claude/apps/postcli-roadmap.md).
 >
-> postcli is part of [handler-one](../../README.md). Start it with `handler-one postcli`.
+> postcli is part of [handler-one](../../README.md). Start it with `handler-one postcli` or the standalone executable `postcli`.
 
 ## Features
 
